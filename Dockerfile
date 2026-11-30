@@ -1,10 +1,10 @@
-FROM node:24.22-alpine AS build
+FROM node:26.13-alpine AS build
 
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
-RUN corepack enable \
+RUN npm install -g "pnpm@$(node -p "require('./package.json').devEngines.packageManager.version")" \
     && pnpm install --frozen-lockfile
 
 COPY . .
@@ -17,7 +17,8 @@ ENV VITE_APP_ENV=$VITE_APP_ENV \
     VITE_API_BASE_URL=$VITE_API_BASE_URL \
     VITE_BUILD_TAG=$VITE_BUILD_TAG
 
-RUN pnpm build
+RUN pnpm build \
+    && pnpm run check:dist
 
 
 FROM nginx:1.30-alpine AS production

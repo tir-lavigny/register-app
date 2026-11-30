@@ -8,6 +8,12 @@ Vue 3 · TypeScript · Vite · Vitest · Playwright · orval (API client generat
 
 ## Local development
 
+Requires Node 26 (see `.nvmrc`) and pnpm 12. Node 26 no longer bundles corepack, so install pnpm once:
+
+```bash
+npm install -g pnpm@12.8.1
+```
+
 ```bash
 pnpm install
 pnpm dev     # Vite dev server; /api is proxied to localhost:8000 (see vite.config.ts)
