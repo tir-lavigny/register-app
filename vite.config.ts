@@ -28,7 +28,7 @@ export default defineConfig({
         vue(),
         tailwindcss(),
         VitePWA({
-            registerType: 'autoUpdate',
+            registerType: 'prompt',
             devOptions: { enabled: true },
             workbox: {
                 globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
