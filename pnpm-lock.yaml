@@ -224,6 +224,9 @@ importers:
       vue-sonner:
         specifier: ^2.0.9
         version: 2.0.9
+      workbox-window:
+        specifier: ^7.4.1
+        version: 7.4.1
     devDependencies:
       '@faker-js/faker':
         specifier: ^10.6.0
