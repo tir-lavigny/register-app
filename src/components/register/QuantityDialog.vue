@@ -27,6 +27,11 @@ const quantity = ref(1)
 const customPrice = ref('')
 const hasTypedQuantity = ref(false)
 const hasTypedPrice = ref(false)
+const step = ref<'quantity' | 'price'>('quantity')
+
+const needsCustomPrice = computed(
+    () => props.product?.allows_custom_price ?? false
+)
 
 watch(
     () => props.open,
@@ -35,6 +40,7 @@ watch(
             quantity.value = 1
             hasTypedQuantity.value = false
             hasTypedPrice.value = false
+            step.value = 'quantity'
             if (props.product) {
                 customPrice.value = Number.parseFloat(
                     props.product.unit_price
@@ -43,7 +49,8 @@ watch(
                 customPrice.value = ''
             }
         }
-    }
+    },
+    { immediate: true }
 )
 
 function formatPrice(price: string): string {
@@ -127,126 +134,137 @@ function handleCancel() {
 
 <template>
     <Dialog :open="open" @update:open="emit('update:open', $event)">
-        <DialogContent class="max-w-sm">
-            <DialogHeader>
+        <DialogContent class="flex max-h-[calc(100dvh-2rem)] max-w-sm flex-col">
+            <DialogHeader class="shrink-0">
                 <DialogTitle>{{ product?.name }}</DialogTitle>
             </DialogHeader>
 
-            <div class="flex flex-col gap-4">
-                <div class="flex items-center justify-between">
-                    <span class="text-muted-foreground text-sm"
-                        >Prix unitaire</span
-                    >
-                    <span class="text-sm font-medium">{{
-                        formatPrice(product?.unit_price ?? '0')
-                    }}</span>
-                </div>
+            <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+                <template v-if="step === 'quantity'">
+                    <div class="flex items-center justify-between">
+                        <span class="text-muted-foreground text-sm"
+                            >Prix unitaire</span
+                        >
+                        <span class="text-sm font-medium">{{
+                            formatPrice(product?.unit_price ?? '0')
+                        }}</span>
+                    </div>
 
-                <div class="flex flex-col gap-2">
-                    <label class="text-foreground text-sm font-medium"
-                        >Quantité</label
-                    >
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-foreground text-sm font-medium"
+                            >Quantité</label
+                        >
+                        <div class="flex items-center gap-2">
+                            <Input
+                                :model-value="String(quantity)"
+                                readonly
+                                class="text-center text-lg font-bold"
+                            />
+                        </div>
+                        <div class="grid grid-cols-3 gap-1">
+                            <Button
+                                v-for="digit in [
+                                    '1',
+                                    '2',
+                                    '3',
+                                    '4',
+                                    '5',
+                                    '6',
+                                    '7',
+                                    '8',
+                                    '9',
+                                ]"
+                                :key="digit"
+                                variant="outline"
+                                class="min-h-11 text-lg font-bold"
+                                @click="handleNumpad(digit)"
+                            >
+                                {{ digit }}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                class="min-h-11 text-lg font-bold"
+                                @click="handleNumpad('0')"
+                            >
+                                0
+                            </Button>
+                            <Button
+                                variant="outline"
+                                class="min-h-11 text-lg font-bold"
+                                @click="handleBackspace"
+                            >
+                                <Delete class="size-4" />
+                            </Button>
+                            <div></div>
+                        </div>
+                    </div>
+                </template>
+
+                <template v-else>
+                    <div class="flex items-center justify-between">
+                        <span class="text-muted-foreground text-sm"
+                            >Quantité</span
+                        >
+                        <span class="text-sm font-medium"
+                            >{{ quantity }} ×
+                            {{ formatPrice(product?.unit_price ?? '0') }}</span
+                        >
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label class="text-foreground text-sm font-medium"
+                            >Prix personnalisé (CHF)</label
+                        >
                         <Input
-                            :model-value="String(quantity)"
+                            :model-value="customPrice"
                             readonly
                             class="text-center text-lg font-bold"
                         />
+                        <div class="grid grid-cols-3 gap-1">
+                            <Button
+                                v-for="digit in [
+                                    '1',
+                                    '2',
+                                    '3',
+                                    '4',
+                                    '5',
+                                    '6',
+                                    '7',
+                                    '8',
+                                    '9',
+                                ]"
+                                :key="digit"
+                                variant="outline"
+                                class="min-h-11 text-lg font-bold"
+                                @click="handleNumpadPrice(digit)"
+                            >
+                                {{ digit }}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                class="min-h-11 text-lg font-bold"
+                                @click="handleNumpadPrice('0')"
+                            >
+                                0
+                            </Button>
+                            <Button
+                                variant="outline"
+                                class="min-h-11 text-lg font-bold"
+                                @click="handleBackspacePrice"
+                            >
+                                <Delete class="size-4" />
+                            </Button>
+                            <Button
+                                variant="outline"
+                                class="min-h-11 text-lg font-bold"
+                                @click="handleToggleCustomPrice"
+                            >
+                                <Diff class="size-4" />
+                            </Button>
+                            <div></div>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-1">
-                        <Button
-                            v-for="digit in [
-                                '1',
-                                '2',
-                                '3',
-                                '4',
-                                '5',
-                                '6',
-                                '7',
-                                '8',
-                                '9',
-                            ]"
-                            :key="digit"
-                            variant="outline"
-                            class="min-h-11 text-lg font-bold"
-                            @click="handleNumpad(digit)"
-                        >
-                            {{ digit }}
-                        </Button>
-                        <Button
-                            variant="outline"
-                            class="min-h-11 text-lg font-bold"
-                            @click="handleNumpad('0')"
-                        >
-                            0
-                        </Button>
-                        <Button
-                            variant="outline"
-                            class="min-h-11 text-lg font-bold"
-                            @click="handleBackspace"
-                        >
-                            <Delete class="size-4" />
-                        </Button>
-                        <div></div>
-                    </div>
-                </div>
-
-                <div
-                    v-if="product?.allows_custom_price"
-                    class="flex flex-col gap-2"
-                >
-                    <label class="text-foreground text-sm font-medium"
-                        >Prix personnalisé (CHF)</label
-                    >
-                    <Input
-                        :model-value="customPrice"
-                        readonly
-                        class="text-center text-lg font-bold"
-                    />
-                    <div class="grid grid-cols-3 gap-1">
-                        <Button
-                            v-for="digit in [
-                                '1',
-                                '2',
-                                '3',
-                                '4',
-                                '5',
-                                '6',
-                                '7',
-                                '8',
-                                '9',
-                            ]"
-                            :key="digit"
-                            variant="outline"
-                            class="min-h-11 text-lg font-bold"
-                            @click="handleNumpadPrice(digit)"
-                        >
-                            {{ digit }}
-                        </Button>
-                        <Button
-                            variant="outline"
-                            class="min-h-11 text-lg font-bold"
-                            @click="handleNumpadPrice('0')"
-                        >
-                            0
-                        </Button>
-                        <Button
-                            variant="outline"
-                            class="min-h-11 text-lg font-bold"
-                            @click="handleBackspacePrice"
-                        >
-                            <Delete class="size-4" />
-                        </Button>
-                        <Button
-                            variant="outline"
-                            class="min-h-11 text-lg font-bold"
-                            @click="handleToggleCustomPrice"
-                        >
-                            <Diff class="size-4" />
-                        </Button>
-                        <div></div>
-                    </div>
-                </div>
+                </template>
 
                 <div class="flex items-center justify-between border-t pt-3">
                     <span class="text-muted-foreground text-sm font-medium"
@@ -258,9 +276,23 @@ function handleCancel() {
                 </div>
             </div>
 
-            <DialogFooter>
-                <Button variant="outline" @click="handleCancel">Annuler</Button>
-                <Button :disabled="quantity <= 0" @click="handleConfirm"
+            <DialogFooter class="shrink-0">
+                <Button
+                    v-if="step === 'price'"
+                    variant="outline"
+                    @click="step = 'quantity'"
+                    >Retour</Button
+                >
+                <Button v-else variant="outline" @click="handleCancel"
+                    >Annuler</Button
+                >
+                <Button
+                    v-if="step === 'quantity' && needsCustomPrice"
+                    :disabled="quantity <= 0"
+                    @click="step = 'price'"
+                    >Suivant</Button
+                >
+                <Button v-else :disabled="quantity <= 0" @click="handleConfirm"
                     >Confirmer</Button
                 >
             </DialogFooter>
