@@ -84,6 +84,10 @@ describe('QuantityDialog', () => {
         await findButton(wrapper, '5')!.trigger('click')
         await findButton(wrapper, 'Suivant')!.trigger('click')
         await findButton(wrapper, '9')!.trigger('click')
+
+        expect(wrapper.text()).toContain('25 × 9.00 CHF')
+        expect(wrapper.text()).toContain('225.00 CHF')
+
         await findButton(wrapper, 'Confirmer')!.trigger('click')
 
         expect(wrapper.emitted('confirm')![0]).toEqual([

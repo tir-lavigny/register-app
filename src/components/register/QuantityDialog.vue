@@ -207,7 +207,7 @@ function handleCancel() {
                         >
                         <span class="text-sm font-medium"
                             >{{ quantity }} ×
-                            {{ formatPrice(product?.unit_price ?? '0') }}</span
+                            {{ formatPrice(String(effectivePrice)) }}</span
                         >
                     </div>
 
