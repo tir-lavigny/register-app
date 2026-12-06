@@ -1,17 +1,17 @@
 name: Release from prod
 
 on:
-  push:
-    branches: [prod]
+    push:
+        branches: [prod]
 
 permissions: {}
 
 jobs:
-  release:
-    name: Tag and release
-    permissions:
-      contents: read
-    uses: tir-lavigny/ci/.github/workflows/release-prod.yml@cd9b5d6496c9c9abfff21cb1a646c9c347e6ef2c # untagged 2026-12-06
-    secrets:
-      APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
-      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+    release:
+        name: Tag and release
+        permissions:
+            contents: read
+        uses: tir-lavigny/ci/.github/workflows/release-prod.yml@cd9b5d6496c9c9abfff21cb1a646c9c347e6ef2c # untagged 2026-12-06
+        secrets:
+            APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
+            APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}

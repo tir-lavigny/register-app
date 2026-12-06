@@ -1,22 +1,22 @@
 name: Release PR
 
 on:
-  pull_request:
-    types: [opened, edited, synchronize]
+    pull_request:
+        types: [opened, edited, synchronize]
 
 permissions: {}
 
 concurrency:
-  group: release-pr-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+    group: release-pr-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
 
 jobs:
-  release-version:
-    name: Compute release version
-    permissions:
-      contents: read
-      pull-requests: write
-    uses: tir-lavigny/ci/.github/workflows/release-pr.yml@cd9b5d6496c9c9abfff21cb1a646c9c347e6ef2c # untagged 2026-12-06
-    secrets:
-      APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
-      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+    release-version:
+        name: Compute release version
+        permissions:
+            contents: read
+            pull-requests: write
+        uses: tir-lavigny/ci/.github/workflows/release-pr.yml@cd9b5d6496c9c9abfff21cb1a646c9c347e6ef2c # untagged 2026-12-06
+        secrets:
+            APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
+            APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
