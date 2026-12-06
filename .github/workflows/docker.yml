@@ -16,10 +16,24 @@ on:
             version:
                 required: true
                 type: string
+        secrets:
+            VPS_SSH_USER:
+                required: true
+            VPS_SSH_HOST:
+                required: true
+            VPS_SSH_PRIVATE_KEY:
+                required: true
+            APP_CLIENT_ID:
+                required: true
+            APP_PRIVATE_KEY:
+                required: true
+            VITE_API_BASE_URL:
+                required: true
+            STAGING_VITE_API_BASE_URL:
+                required: true
 
 permissions:
     contents: read
-    packages: write
 
 env:
     REGISTRY: ghcr.io
@@ -28,6 +42,9 @@ env:
 jobs:
     docker:
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
         outputs:
             version: ${{ steps.env.outputs.version }}
             is_dev: ${{ contains(steps.env.outputs.version, '-dev') && 'true' || 'false' }}
@@ -44,8 +61,9 @@ jobs:
 
             - name: Determine environment
               id: env
+              env:
+                  VERSION: ${{ inputs.version || github.ref_name }}
               run: |
-                  VERSION="${{ inputs.version || github.ref_name }}"
                   SHORT_SHA=$(git rev-parse --short=7 HEAD)
                   if [[ "$VERSION" == *"-dev"* ]]; then
                     {
@@ -92,55 +110,35 @@ jobs:
                   cache-to: type=gha,mode=max,scope=register-web-${{ steps.env.outputs.app_env }}
 
             - name: Scan image
-              env:
-                  VERSION: ${{ steps.env.outputs.version }}
-              run: |
-                  set -euo pipefail
-                  TRIVY_VERSION="0.76.1"
-                  TRIVY_SHA256="3350f4fac96ed099590c4a353bddb226f86311a0a2e7a8c626c162790d947f10"
-                  curl -sSLo /tmp/trivy.deb "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.deb"
-                  echo "${TRIVY_SHA256}  /tmp/trivy.deb" | sha256sum -c -
-                  sudo apt-get install -y /tmp/trivy.deb >/dev/null
-
-                  IMG="ghcr.io/tir-lavigny/register-web:${VERSION}"
-                  {
-                    echo "## Trivy scan: ${VERSION}"
-                    echo "### ${IMG}"
-                    trivy image --severity HIGH,CRITICAL --ignore-unfixed --quiet --format table "$IMG" || true
-                  } >> "$GITHUB_STEP_SUMMARY"
-
-                  n="$(trivy image --severity CRITICAL --ignore-unfixed --quiet --format json "$IMG" \
-                      | jq '[.Results[]?.Vulnerabilities[]?] | length')"
-                  if (( n > 0 )); then
-                    echo "::error::${IMG}: ${n} fixable CRITICAL — deploy blocked"
-                    exit 1
-                  fi
+              uses: tir-lavigny/ci/.github/actions/trivy-scan@03b28bc3f0f42ad024cd21e95a1f0e0bfc7e3be8 # untagged 2026-12-06
+              with:
+                  version: ${{ steps.env.outputs.version }}
+                  images: |
+                      [
+                        {"name":"web","ref":"ghcr.io/tir-lavigny/register-web:${{ steps.env.outputs.version }}"}
+                      ]
+                  app-client-id: ${{ secrets.APP_CLIENT_ID }}
+                  app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
 
     deploy-staging:
         needs: docker
         if: needs.docker.outputs.is_dev == 'true'
-        runs-on: ubuntu-latest
-        environment:
-            name: staging
-            url: https://staging.register.tir-lavigny.ch
+        permissions:
+            contents: read
         concurrency:
             group: register-staging-deploy
             cancel-in-progress: false
-
-        steps:
-            - name: Load SSH private key
-              uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
-              with:
-                  ssh-private-key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
-                  log-public-key: false
-
-            - name: Add VPS to known_hosts
-              run: ssh-keyscan -H ${{ secrets.VPS_SSH_HOST }} >> ~/.ssh/known_hosts
-
-            - name: Deploy to VPS (staging)
-              run: |
-                  ssh ${{ secrets.VPS_SSH_USER }}@${{ secrets.VPS_SSH_HOST }} \
-                    "sudo /usr/local/sbin/tir-lavigny-deploy-staging ${{ needs.docker.outputs.version }} --register"
+        uses: tir-lavigny/ci/.github/workflows/deploy.yml@03b28bc3f0f42ad024cd21e95a1f0e0bfc7e3be8 # untagged 2026-12-06
+        with:
+            version: ${{ needs.docker.outputs.version }}
+            environment: staging
+            environment_url: https://staging.register.tir-lavigny.ch
+            script: tir-lavigny-deploy-staging
+            args: --register
+        secrets:
+            VPS_SSH_USER: ${{ secrets.VPS_SSH_USER }}
+            VPS_SSH_HOST: ${{ secrets.VPS_SSH_HOST }}
+            VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
 
     dev-release:
         needs: docker
@@ -154,14 +152,16 @@ jobs:
               with:
                   client-id: ${{ secrets.APP_CLIENT_ID }}
                   private-key: ${{ secrets.APP_PRIVATE_KEY }}
+                  permission-contents: write
 
             - name: Create dev release
               env:
                   GH_TOKEN: ${{ steps.app-token.outputs.token }}
                   GH_REPO: ${{ github.repository }}
+                  VERSION: ${{ needs.docker.outputs.version }}
               run: |
-                  gh release view "${{ needs.docker.outputs.version }}" >/dev/null 2>&1 || \
-                  gh release create "${{ needs.docker.outputs.version }}" \
-                    --title "${{ needs.docker.outputs.version }}" \
+                  gh release view "$VERSION" >/dev/null 2>&1 || \
+                  gh release create "$VERSION" \
+                    --title "$VERSION" \
                     --prerelease \
                     --generate-notes
