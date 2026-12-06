@@ -110,7 +110,7 @@ jobs:
                   cache-to: type=gha,mode=max,scope=register-web-${{ steps.env.outputs.app_env }}
 
             - name: Scan image
-              uses: tir-lavigny/ci/.github/actions/trivy-scan@6517220301d97a41dd7718f8cab8b87c413a798c # untagged 2026-12-06
+              uses: tir-lavigny/ci/.github/actions/trivy-scan@f330b472f163401cad8994ae29fc80868113388f # v1.0.0
               with:
                   version: ${{ steps.env.outputs.version }}
                   images: |
@@ -128,7 +128,7 @@ jobs:
         concurrency:
             group: register-staging-deploy
             cancel-in-progress: false
-        uses: tir-lavigny/ci/.github/workflows/deploy.yml@6517220301d97a41dd7718f8cab8b87c413a798c # untagged 2026-12-06
+        uses: tir-lavigny/ci/.github/workflows/deploy.yml@f330b472f163401cad8994ae29fc80868113388f # v1.0.0
         with:
             version: ${{ needs.docker.outputs.version }}
             environment: staging
