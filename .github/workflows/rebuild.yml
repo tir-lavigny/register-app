@@ -5,9 +5,7 @@ on:
         - cron: '10 2 * * 0'
     workflow_dispatch:
 
-permissions:
-    contents: write
-    packages: write
+permissions: {}
 
 concurrency:
     group: register-rebuild
@@ -15,81 +13,47 @@ concurrency:
 
 jobs:
     rebuild-tags:
-        runs-on: ubuntu-latest
-        outputs:
-            prod: ${{ steps.compute.outputs.prod }}
-            staging: ${{ steps.compute.outputs.staging }}
-        steps:
-            - name: Generate app token
-              uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-              id: app-token
-              with:
-                  client-id: ${{ secrets.APP_CLIENT_ID }}
-                  private-key: ${{ secrets.APP_PRIVATE_KEY }}
-
-            - name: Checkout
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  token: ${{ steps.app-token.outputs.token }}
-                  fetch-depth: 0
-
-            - name: Compute and create rev tags
-              id: compute
-              run: |
-                  set -euo pipefail
-                  DATE=$(date -u +%Y%m%d)
-
-                  LATEST=$(git tag -l 'v*' | grep -vE '\-(dev|rev)' | sort -V | tail -1)
-                  if [ -z "$LATEST" ]; then echo "::error::no release tag found"; exit 1; fi
-                  PROD="${LATEST}-rev.${DATE}"
-
-                  LATEST_DEV=$(git tag -l 'v*' | grep -v rev | grep -E '\-dev\.' | sort -V | tail -1 || true)
-                  STAGING=""
-                  if [ -n "$LATEST_DEV" ]; then
-                    STAGING="${LATEST_DEV}-rev.${DATE}"
-                  else
-                    echo "::warning::no dev tag found — staging rebuild skipped"
-                  fi
-
-                  echo "prod=${PROD}" >> "$GITHUB_OUTPUT"
-                  echo "staging=${STAGING}" >> "$GITHUB_OUTPUT"
-
-                  git config user.name "tir-lavigny-cd[bot]"
-                  git config user.email "${{ steps.app-token.outputs.installation-id }}+tir-lavigny-cd[bot]@users.noreply.github.com"
-                  PROD_COMMIT=$(git rev-parse "${LATEST}^{commit}")
-                  STAGING_COMMIT=""
-                  if [ -n "$LATEST_DEV" ]; then
-                    STAGING_COMMIT=$(git rev-parse "${LATEST_DEV}^{commit}")
-                  fi
-                  tag_commit() {
-                    local tag="$1" commit="$2"
-                    if git rev-parse "$tag" >/dev/null 2>&1; then
-                      echo "tag exists: $tag"
-                    else
-                      git tag -a "$tag" "$commit" -m "Weekly rebuild"
-                      git push origin "$tag"
-                      echo "created: $tag -> $(git rev-parse --short "$commit")"
-                    fi
-                  }
-                  tag_commit "$PROD" "$PROD_COMMIT"
-                  if [ -n "$STAGING" ]; then
-                    tag_commit "$STAGING" "$STAGING_COMMIT"
-                  fi
+        permissions:
+            contents: read
+        uses: tir-lavigny/ci/.github/workflows/rebuild-tags.yml@f330b472f163401cad8994ae29fc80868113388f # v1.0.0
+        secrets:
+            APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
+            APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
 
     build-staging:
         needs: rebuild-tags
         if: ${{ needs.rebuild-tags.outputs.staging != '' }}
-        uses: ./.github/workflows/docker.yml
+        permissions:
+            contents: read
+            packages: write
+        uses: $/.github/workflows/docker.yml
         with:
             version: ${{ needs.rebuild-tags.outputs.staging }}
-        secrets: inherit
+        secrets:
+            VPS_SSH_USER: ${{ secrets.VPS_SSH_USER }}
+            VPS_SSH_HOST: ${{ secrets.VPS_SSH_HOST }}
+            VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+            APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
+            APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+            VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+            STAGING_VITE_API_BASE_URL: ${{ secrets.STAGING_VITE_API_BASE_URL }}
 
     build-production:
         needs: rebuild-tags
-        uses: ./.github/workflows/docker.yml
+        permissions:
+            contents: read
+            packages: write
+        uses: $/.github/workflows/docker.yml
         with:
             version: ${{ needs.rebuild-tags.outputs.prod }}
-        secrets: inherit
+        secrets:
+            VPS_SSH_USER: ${{ secrets.VPS_SSH_USER }}
+            VPS_SSH_HOST: ${{ secrets.VPS_SSH_HOST }}
+            VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+            APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
+            APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+            VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+            STAGING_VITE_API_BASE_URL: ${{ secrets.STAGING_VITE_API_BASE_URL }}
 
     review-issue:
         needs: [rebuild-tags, build-staging, build-production]
@@ -99,62 +63,15 @@ jobs:
             needs.build-production.result == 'success' &&
             needs.build-staging.result != 'failure' &&
             needs.build-staging.result != 'cancelled'
-        runs-on: ubuntu-latest
-        steps:
-            - name: Generate app token
-              uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-              id: app-token
-              with:
-                  client-id: ${{ secrets.APP_CLIENT_ID }}
-                  private-key: ${{ secrets.APP_PRIVATE_KEY }}
-                  owner: ${{ github.repository_owner }}
-                  repositories: planning
-
-            - name: Upsert review issue
-              env:
-                  GH_TOKEN: ${{ steps.app-token.outputs.token }}
-                  GH_REPO: tir-lavigny/planning
-                  SOURCE_REPO: ${{ github.repository }}
-                  PROD: ${{ needs.rebuild-tags.outputs.prod }}
-                  STAGING: ${{ needs.rebuild-tags.outputs.staging }}
-                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-                  DEPLOY_URL: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/deploy-production.yml
-                  TITLE: '[rev] register-app — production image ready for review'
-              run: |
-                  set -euo pipefail
-                  gh label create rebuild-review --repo "$GH_REPO" \
-                    --description "Weekly rebuild awaiting production review" \
-                    --color 0e8a16 --force >/dev/null 2>&1 || true
-
-                  if [ -n "$STAGING" ]; then
-                    STAGING_LINE="- **Staging tag**: \`${STAGING}\` — deployed automatically; verify at https://staging.register.tir-lavigny.ch"
-                  else
-                    STAGING_LINE="- **Staging**: skipped this cycle (no dev tag)"
-                  fi
-                  BODY="$(cat <<EOF
-                  Weekly rebuild ready for production review.
-
-                  - **Source repo**: [\`${SOURCE_REPO}\`](https://github.com/${SOURCE_REPO})
-                  - **Production tag**: \`${PROD}\` (image built + scan-gated, NOT deployed)
-                  ${STAGING_LINE}
-                  - **Scan**: gate passed (no fixable CRITICAL) — full report in the [build run](${RUN_URL}) step summary
-
-                  Checklist:
-                  - [ ] Review scan summary + staging
-                  - [ ] Deploy: run [Deploy to production](${DEPLOY_URL}) with version \`${PROD}\`
-                  - [ ] Verify https://register.tir-lavigny.ch
-                  - [ ] Close this issue
-
-                  Body refreshes on every rebuild while open; closing after deployment re-notifies on the next cycle.
-                  EOF
-                  )"
-                  existing="$(gh issue list --repo "$GH_REPO" --state open --json number,title \
-                    --jq ".[] | select(.title == \"${TITLE}\") | .number" | head -1)"
-                  if [ -n "$existing" ]; then
-                    gh issue edit "$existing" --repo "$GH_REPO" --body "$BODY" --add-assignee zurfjereluhmie
-                    echo "issue updated ${GH_REPO}#${existing}"
-                  else
-                    gh issue create --repo "$GH_REPO" --title "$TITLE" --body "$BODY" \
-                      --assignee zurfjereluhmie --label rebuild-review
-                    echo "issue created in ${GH_REPO}"
-                  fi
+        permissions:
+            contents: read
+        uses: tir-lavigny/ci/.github/workflows/review-issue.yml@f330b472f163401cad8994ae29fc80868113388f # v1.0.0
+        with:
+            title: '[rev] register-app — production image ready for review'
+            production_url: https://register.tir-lavigny.ch
+            staging_url: https://staging.register.tir-lavigny.ch
+            prod: ${{ needs.rebuild-tags.outputs.prod }}
+            staging: ${{ needs.rebuild-tags.outputs.staging }}
+        secrets:
+            APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
+            APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
