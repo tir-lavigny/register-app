@@ -21,7 +21,7 @@ RUN pnpm build \
     && pnpm run check:dist
 
 
-FROM nginx:1.30-alpine AS production
+FROM nginx:1.31-alpine AS production
 
 RUN apk upgrade --no-cache
 
