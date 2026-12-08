@@ -17,7 +17,7 @@ jobs:
             github.event.workflow_run.conclusion == 'success'
         permissions:
             contents: read
-        uses: tir-lavigny/ci/.github/workflows/dev-tag.yml@f330b472f163401cad8994ae29fc80868113388f # v1.0.0
+        uses: tir-lavigny/ci/.github/workflows/dev-tag.yml@131402174fc26c5b313b329d941c0ff74c413f58 # v1.1.0
         with:
             force: ${{ github.event_name == 'workflow_dispatch' }}
             ref: ${{ github.event.workflow_run.head_sha || github.ref }}
