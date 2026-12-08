@@ -35,6 +35,11 @@ jobs:
             - name: Type-check
               run: pnpm run tsc
 
+            - name: Verify API client is up to date
+              run: |
+                  pnpm generate-api
+                  git diff --exit-code -- src/api
+
             - name: Test with coverage
               run: pnpm run test:coverage
 

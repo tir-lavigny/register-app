@@ -26,7 +26,9 @@
         "test:coverage": "vitest run --coverage",
         "format": "prettier --write .",
         "tsc": "vue-tsc -b --noEmit",
-        "generate-api": "orval --config orval.config.ts"
+        "generate-api": "orval --config orval.config.ts",
+        "api:check": "node scripts/api-contract.mjs --check",
+        "api:update": "node scripts/api-contract.mjs && pnpm generate-api"
     },
     "dependencies": {
         "@lucide/vue": "^1.84.0",

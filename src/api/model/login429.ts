@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type GetHealth200 = {
-    status: 'ok'
+export type Login429 = {
+    /** Error overview. */
+    message: string
 }
