@@ -1,0 +1,58 @@
+name: API contract drift
+
+on:
+    schedule:
+        - cron: '0 6 * * 1'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - name: Setup Node.js
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version-file: .nvmrc
+            - name: Generate planning token
+              if: steps.contract.outputs.stale == 'true'
+              id: planning-token
+              uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+              with:
+                  client-id: ${{ secrets.APP_CLIENT_ID }}
+                  private-key: ${{ secrets.APP_PRIVATE_KEY }}
+                  owner: tir-lavigny
+                  repositories: planning
+                  permission-issues: write
+
+            - name: Compare pinned contract with server main
+              id: contract
+              run: |
+                  node scripts/api-contract.mjs --json > "$RUNNER_TEMP/contract.json"
+                  cat "$RUNNER_TEMP/contract.json"
+                  echo "stale=$(jq -r '.stale' "$RUNNER_TEMP/contract.json")" >> "$GITHUB_OUTPUT"
+                  echo "current=$(jq -r '.current' "$RUNNER_TEMP/contract.json")" >> "$GITHUB_OUTPUT"
+                  echo "latest=$(jq -r '.latest' "$RUNNER_TEMP/contract.json")" >> "$GITHUB_OUTPUT"
+
+            - name: Open or update drift issue in planning
+              if: steps.contract.outputs.stale == 'true'
+              env:
+                  GH_TOKEN: ${{ steps.planning-token.outputs.token }}
+                  PLANNING_REPO: tir-lavigny/planning
+                  CURRENT: ${{ steps.contract.outputs.current }}
+                  LATEST: ${{ steps.contract.outputs.latest }}
+              run: |
+                  title='API contract drift detected'
+                  body=$(printf '`register-app` pins `tir-lavigny/tir-lavigny` at %s, but `main` now publishes a different contract at %s.\n\nRun `pnpm api:update` in `register-app`, review the generated client diff, and commit the result.' "$CURRENT" "$LATEST")
+                  issue=$(gh issue list --repo "$PLANNING_REPO" --state open --search 'API contract drift in:title' --json number --jq '.[0].number')
+
+                  if [ -n "$issue" ]; then
+                      gh issue comment "$issue" --repo "$PLANNING_REPO" --body "$body"
+                  else
+                      gh issue create --repo "$PLANNING_REPO" --title "$title" --body "$body"
+                  fi
