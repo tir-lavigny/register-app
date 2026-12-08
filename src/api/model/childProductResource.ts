@@ -21,5 +21,5 @@ export interface ChildProductResource {
     /** @nullable */
     updated_at: string | null
     category?: CategoryResource
-    quantity: string
+    quantity: number
 }
