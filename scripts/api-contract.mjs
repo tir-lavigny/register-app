@@ -20,10 +20,12 @@ export function currentRef() {
     return match[1]
 }
 
-export function latestRef() {
-    return execFileSync('git', ['ls-remote', REPOSITORY, 'refs/heads/main'], {
-        encoding: 'utf8',
-    })
+export function latestRef(branch = 'main') {
+    return execFileSync(
+        'git',
+        ['ls-remote', REPOSITORY, `refs/heads/${branch}`],
+        { encoding: 'utf8' }
+    )
         .split(/\s+/)[0]
         .trim()
 }
@@ -39,17 +41,27 @@ export async function readSpec(ref) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+    const args = process.argv.slice(2)
+    const branchIndex = args.indexOf('--server-branch')
+    const serverBranch = branchIndex === -1 ? 'main' : args[branchIndex + 1]
+
+    if (!serverBranch) {
+        throw new Error('--server-branch requires a branch name')
+    }
+
     const current = currentRef()
-    const latest = latestRef()
+    const latest = latestRef(serverBranch)
     const latestSpec = await readSpec(latest)
     const pinnedSpec = await readSpec(current).catch(() => null)
     const stale = pinnedSpec !== latestSpec
 
-    if (process.argv.includes('--json')) {
-        console.log(JSON.stringify({ current, latest, stale }))
-    } else if (process.argv.includes('--check')) {
+    if (args.includes('--json')) {
+        console.log(
+            JSON.stringify({ current, latest, stale, branch: serverBranch })
+        )
+    } else if (args.includes('--check')) {
         console.log(`pinned ${current}`)
-        console.log(`latest ${latest}`)
+        console.log(`latest ${serverBranch} ${latest}`)
 
         if (stale) {
             process.exitCode = 1

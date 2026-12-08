@@ -28,6 +28,7 @@
         "tsc": "vue-tsc -b --noEmit",
         "generate-api": "orval --config orval.config.ts",
         "api:check": "node scripts/api-contract.mjs --check",
+        "api:check:prod": "node scripts/api-contract.mjs --check --server-branch prod",
         "api:update": "node scripts/api-contract.mjs && pnpm generate-api"
     },
     "dependencies": {
