@@ -1,10 +1,9 @@
 name: Dev Tag
 
+# Manual forced dev tag (rebuilds even without image-relevant changes). The
+# automatic one is the dev-tag job of ci.yml, on every push to main.
+
 on:
-    workflow_run:
-        workflows: ['CI']
-        types: [completed]
-        branches: [main]
     workflow_dispatch:
 
 permissions:
@@ -12,15 +11,11 @@ permissions:
 
 jobs:
     tag:
-        if: >-
-            github.event_name == 'workflow_dispatch' ||
-            github.event.workflow_run.conclusion == 'success'
         permissions:
             contents: read
-        uses: tir-lavigny/ci/.github/workflows/dev-tag.yml@f330b472f163401cad8994ae29fc80868113388f # v1.0.0
+        uses: tir-lavigny/ci/.github/workflows/dev-tag.yml@099277c19df122ae88e66327cec9c1d326a943a3 # v1.1.1
         with:
-            force: ${{ github.event_name == 'workflow_dispatch' }}
-            ref: ${{ github.event.workflow_run.head_sha || github.ref }}
+            force: true
         secrets:
             APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
             APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
