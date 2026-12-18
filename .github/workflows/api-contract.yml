@@ -15,10 +15,23 @@ jobs:
         steps:
             - name: Checkout
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
             - name: Setup Node.js
-              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version-file: .nvmrc
+            - name: Compare pinned contract with server main
+              id: contract
+              run: |
+                  node scripts/api-contract.mjs --json > "$RUNNER_TEMP/contract.json"
+                  cat "$RUNNER_TEMP/contract.json"
+                  {
+                      echo "stale=$(jq -r '.stale' "$RUNNER_TEMP/contract.json")"
+                      echo "current=$(jq -r '.current' "$RUNNER_TEMP/contract.json")"
+                      echo "latest=$(jq -r '.latest' "$RUNNER_TEMP/contract.json")"
+                  } >> "$GITHUB_OUTPUT"
+
             - name: Generate planning token
               if: steps.contract.outputs.stale == 'true'
               id: planning-token
@@ -30,15 +43,6 @@ jobs:
                   repositories: planning
                   permission-issues: write
 
-            - name: Compare pinned contract with server main
-              id: contract
-              run: |
-                  node scripts/api-contract.mjs --json > "$RUNNER_TEMP/contract.json"
-                  cat "$RUNNER_TEMP/contract.json"
-                  echo "stale=$(jq -r '.stale' "$RUNNER_TEMP/contract.json")" >> "$GITHUB_OUTPUT"
-                  echo "current=$(jq -r '.current' "$RUNNER_TEMP/contract.json")" >> "$GITHUB_OUTPUT"
-                  echo "latest=$(jq -r '.latest' "$RUNNER_TEMP/contract.json")" >> "$GITHUB_OUTPUT"
-
             - name: Open or update drift issue in planning
               if: steps.contract.outputs.stale == 'true'
               env:
@@ -48,6 +52,8 @@ jobs:
                   LATEST: ${{ steps.contract.outputs.latest }}
               run: |
                   title='API contract drift detected'
+                  # The backticks are Markdown for the issue, not shell.
+                  # shellcheck disable=SC2016
                   body=$(printf '`register-app` pins `tir-lavigny/tir-lavigny` at %s, but `main` now publishes a different contract at %s.\n\nRun `pnpm api:update` in `register-app`, review the generated client diff, and commit the result.' "$CURRENT" "$LATEST")
                   issue=$(gh issue list --repo "$PLANNING_REPO" --state open --search 'API contract drift in:title' --json number --jq '.[0].number')
 

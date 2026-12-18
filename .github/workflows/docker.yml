@@ -1,5 +1,8 @@
 name: Build and publish Docker image
 
+# Image, target and build args of this app; the build, scan and ops state
+# steps live in tir-lavigny/ci build-images.yml.
+
 on:
     push:
         tags:
@@ -29,149 +32,20 @@ on:
 permissions:
     contents: read
 
-env:
-    REGISTRY: ghcr.io
-    IMAGE_WEB: ghcr.io/tir-lavigny/register-web
-
 jobs:
-    docker:
-        runs-on: ubuntu-latest
+    images:
         permissions:
             contents: read
             packages: write
-        outputs:
-            version: ${{ steps.env.outputs.version }}
-            is_dev: ${{ contains(steps.env.outputs.version, '-dev') && 'true' || 'false' }}
-
-        concurrency:
-            group: register-docker-${{ contains(inputs.version || github.ref_name, '-dev') && 'staging' || 'production' }}
-            cancel-in-progress: false
-
-        steps:
-            - name: Checkout
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-              with:
-                  ref: ${{ inputs.version || github.ref }}
-
-            - name: Determine environment
-              id: env
-              env:
-                  VERSION: ${{ inputs.version || github.ref_name }}
-              run: |
-                  SHORT_SHA=$(git rev-parse --short=7 HEAD)
-                  if [[ "$VERSION" == *"-dev"* ]]; then
-                    {
-                      echo "version=$VERSION"
-                      echo "app_env=staging"
-                      echo "api_url=${{ secrets.STAGING_VITE_API_BASE_URL }}"
-                      echo "deploy_cmd=tir-lavigny-deploy-staging"
-                      echo "sha_tag=${SHORT_SHA}-stg"
-                    } >> "$GITHUB_OUTPUT"
-                  else
-                    {
-                      echo "version=$VERSION"
-                      echo "app_env=production"
-                      echo "api_url=${{ secrets.VITE_API_BASE_URL }}"
-                      echo "deploy_cmd=tir-lavigny-deploy-production"
-                      echo "sha_tag=${SHORT_SHA}"
-                    } >> "$GITHUB_OUTPUT"
-                  fi
-
-            - name: Log in to GHCR
-              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-              with:
-                  registry: ${{ env.REGISTRY }}
-                  username: ${{ github.actor }}
-                  password: ${{ secrets.GITHUB_TOKEN }}
-
-            - name: Set up Docker Buildx
-              uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-            - name: Build and push image
-              uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-              with:
-                  context: .
-                  file: Dockerfile
-                  target: production
-                  push: true
-                  build-args: |
-                      VITE_APP_ENV=${{ steps.env.outputs.app_env }}
-                      VITE_API_BASE_URL=${{ steps.env.outputs.api_url }}
-                      VITE_BUILD_TAG=${{ steps.env.outputs.version }}
-                  tags: |
-                      ${{ env.IMAGE_WEB }}:${{ steps.env.outputs.version }}
-                      ${{ env.IMAGE_WEB }}:${{ steps.env.outputs.sha_tag }}
-                  cache-from: type=gha,scope=register-web-${{ steps.env.outputs.app_env }}
-                  cache-to: type=gha,mode=max,scope=register-web-${{ steps.env.outputs.app_env }}
-
-            - name: Scan image
-              uses: tir-lavigny/ci/.github/actions/trivy-scan@099277c19df122ae88e66327cec9c1d326a943a3 # v1.1.1
-              with:
-                  version: ${{ steps.env.outputs.version }}
-                  images: |
-                      [
-                        {"name":"web","ref":"ghcr.io/tir-lavigny/register-web:${{ steps.env.outputs.version }}"}
-                      ]
-                  app-client-id: ${{ secrets.APP_CLIENT_ID }}
-                  app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
-
-    update-staging-state:
-        needs: docker
-        if: needs.docker.outputs.is_dev == 'true'
-        runs-on: ubuntu-latest
-        permissions:
-            contents: read
-        concurrency:
-            group: register-staging-state
-            cancel-in-progress: false
-        steps:
-            - name: Commit staging state to ops
-              uses: tir-lavigny/ci/.github/actions/open-deploy-pr@099277c19df122ae88e66327cec9c1d326a943a3 # v1.1.1
-              with:
-                  app: register
-                  mode: commit
-                  version: ${{ needs.docker.outputs.version }}
-                  app-client-id: ${{ secrets.APP_CLIENT_ID }}
-                  app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
-
-    dev-release:
-        needs: docker
-        if: needs.docker.outputs.is_dev == 'true'
-        runs-on: ubuntu-latest
-
-        steps:
-            - name: Generate app token
-              uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-              id: app-token
-              with:
-                  client-id: ${{ secrets.APP_CLIENT_ID }}
-                  private-key: ${{ secrets.APP_PRIVATE_KEY }}
-                  permission-contents: write
-
-            - name: Create dev release
-              env:
-                  GH_TOKEN: ${{ steps.app-token.outputs.token }}
-                  GH_REPO: ${{ github.repository }}
-                  VERSION: ${{ needs.docker.outputs.version }}
-              run: |
-                  gh release view "$VERSION" >/dev/null 2>&1 || \
-                  gh release create "$VERSION" \
-                    --title "$VERSION" \
-                    --prerelease \
-                    --generate-notes
-
-    open-deploy-pr:
-        needs: docker
-        if: needs.docker.outputs.is_dev == 'false'
-        runs-on: ubuntu-latest
-        permissions:
-            contents: read
-        steps:
-            - name: Open deploy PR in ops
-              uses: tir-lavigny/ci/.github/actions/open-deploy-pr@099277c19df122ae88e66327cec9c1d326a943a3 # v1.1.1
-              with:
-                  app: register
-                  mode: pr
-                  version: ${{ needs.docker.outputs.version }}
-                  app-client-id: ${{ secrets.APP_CLIENT_ID }}
-                  app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
-                  release-url: ${{ contains(needs.docker.outputs.version, '-rev') && format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) || format('{0}/{1}/releases/tag/{2}', github.server_url, github.repository, needs.docker.outputs.version) }}
+        uses: tir-lavigny/ci/.github/workflows/build-images.yml@7c86611357aaec84003d0b0ea4b2fe4eb00e8d77 # v3.0.1
+        with:
+            version: ${{ inputs.version || github.ref_name }}
+            app: register
+            images: '[{"name": "web", "image": "ghcr.io/tir-lavigny/register-web", "target": "production"}]'
+            build-args-staging: VITE_APP_ENV=staging
+            build-args-production: VITE_APP_ENV=production
+        secrets:
+            APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
+            APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+            BUILD_SECRET_ARGS_STAGING: VITE_API_BASE_URL=${{ secrets.STAGING_VITE_API_BASE_URL }}
+            BUILD_SECRET_ARGS_PRODUCTION: VITE_API_BASE_URL=${{ secrets.VITE_API_BASE_URL }}
