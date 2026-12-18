@@ -87,6 +87,6 @@ export const getRegisterTicketsShowResponseMock = (
 export const getRegisterTicketsRefundResponseMock = (
     overrideResponse: Partial<Extract<RegisterTicketsRefund200, object>> = {}
 ): RegisterTicketsRefund200 => ({
-    message: 'Ticket refunded successfully.',
+    message: 'Ticket remboursé.',
     ...overrideResponse,
 })

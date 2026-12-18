@@ -6,5 +6,5 @@
  */
 
 export type RegisterTicketsRefund200 = {
-    message: 'Ticket refunded successfully.'
+    message: 'Ticket remboursé.'
 }
