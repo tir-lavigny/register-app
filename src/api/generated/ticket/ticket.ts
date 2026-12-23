@@ -439,12 +439,17 @@ export const registerTicketsShow = async (
 export const getRegisterTicketsShowQueryKey = (
     ticket: MaybeRefOrGetter<number>
 ) => {
-    return [
+    const queryKey = [
         import.meta.env.VITE_API_BASE_URL,
         'register',
         'tickets',
         ticket,
     ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerTicketsShow>>,
+        AuthenticationExceptionResponse | ModelNotFoundExceptionResponse
+    >
 }
 
 export const getRegisterTicketsShowQueryOptions = <
@@ -483,7 +488,13 @@ export const getRegisterTicketsShowQueryOptions = <
         Awaited<ReturnType<typeof registerTicketsShow>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerTicketsShow>>,
+            TError
+        >
+    }
 }
 
 export type RegisterTicketsShowQueryResult = NonNullable<
@@ -509,7 +520,11 @@ export function useRegisterTicketsShow<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerTicketsShow>>,
+        TError
+    >
 } {
     const queryOptions = getRegisterTicketsShowQueryOptions(ticket, options)
 
@@ -521,12 +536,16 @@ export function useRegisterTicketsShow<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerTicketsShow>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof registerTicketsShow>>,
         TError
     >
 

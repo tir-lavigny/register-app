@@ -69,11 +69,16 @@ export const registerCategoriesIndex = async (
 }
 
 export const getRegisterCategoriesIndexQueryKey = () => {
-    return [
+    const queryKey = [
         import.meta.env.VITE_API_BASE_URL,
         'register',
         'categories',
     ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerCategoriesIndex>>,
+        AuthenticationExceptionResponse
+    >
 }
 
 export const getRegisterCategoriesIndexQueryOptions = <
@@ -101,7 +106,13 @@ export const getRegisterCategoriesIndexQueryOptions = <
         Awaited<ReturnType<typeof registerCategoriesIndex>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerCategoriesIndex>>,
+            TError
+        >
+    }
 }
 
 export type RegisterCategoriesIndexQueryResult = NonNullable<
@@ -125,7 +136,11 @@ export function useRegisterCategoriesIndex<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerCategoriesIndex>>,
+        TError
+    >
 } {
     const queryOptions = getRegisterCategoriesIndexQueryOptions(options)
 
@@ -137,12 +152,16 @@ export function useRegisterCategoriesIndex<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerCategoriesIndex>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof registerCategoriesIndex>>,
         TError
     >
 

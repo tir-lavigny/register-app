@@ -71,7 +71,16 @@ export const registerMembersIndex = async (
 }
 
 export const getRegisterMembersIndexQueryKey = () => {
-    return [import.meta.env.VITE_API_BASE_URL, 'register', 'members'] as const
+    const queryKey = [
+        import.meta.env.VITE_API_BASE_URL,
+        'register',
+        'members',
+    ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerMembersIndex>>,
+        AuthenticationExceptionResponse
+    >
 }
 
 export const getRegisterMembersIndexQueryOptions = <
@@ -99,7 +108,13 @@ export const getRegisterMembersIndexQueryOptions = <
         Awaited<ReturnType<typeof registerMembersIndex>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerMembersIndex>>,
+            TError
+        >
+    }
 }
 
 export type RegisterMembersIndexQueryResult = NonNullable<
@@ -123,7 +138,11 @@ export function useRegisterMembersIndex<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerMembersIndex>>,
+        TError
+    >
 } {
     const queryOptions = getRegisterMembersIndexQueryOptions(options)
 
@@ -135,12 +154,16 @@ export function useRegisterMembersIndex<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerMembersIndex>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof registerMembersIndex>>,
         TError
     >
 
@@ -204,13 +227,18 @@ export const registerMembersVouchers = async (
 export const getRegisterMembersVouchersQueryKey = (
     member: MaybeRefOrGetter<number>
 ) => {
-    return [
+    const queryKey = [
         import.meta.env.VITE_API_BASE_URL,
         'register',
         'members',
         member,
         'vouchers',
     ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerMembersVouchers>>,
+        AuthenticationExceptionResponse | ModelNotFoundExceptionResponse
+    >
 }
 
 export const getRegisterMembersVouchersQueryOptions = <
@@ -249,7 +277,13 @@ export const getRegisterMembersVouchersQueryOptions = <
         Awaited<ReturnType<typeof registerMembersVouchers>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerMembersVouchers>>,
+            TError
+        >
+    }
 }
 
 export type RegisterMembersVouchersQueryResult = NonNullable<
@@ -275,7 +309,11 @@ export function useRegisterMembersVouchers<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerMembersVouchers>>,
+        TError
+    >
 } {
     const queryOptions = getRegisterMembersVouchersQueryOptions(member, options)
 
@@ -287,12 +325,16 @@ export function useRegisterMembersVouchers<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerMembersVouchers>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof registerMembersVouchers>>,
         TError
     >
 

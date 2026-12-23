@@ -71,7 +71,16 @@ export const registerProductsIndex = async (
 }
 
 export const getRegisterProductsIndexQueryKey = () => {
-    return [import.meta.env.VITE_API_BASE_URL, 'register', 'products'] as const
+    const queryKey = [
+        import.meta.env.VITE_API_BASE_URL,
+        'register',
+        'products',
+    ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerProductsIndex>>,
+        AuthenticationExceptionResponse
+    >
 }
 
 export const getRegisterProductsIndexQueryOptions = <
@@ -99,7 +108,13 @@ export const getRegisterProductsIndexQueryOptions = <
         Awaited<ReturnType<typeof registerProductsIndex>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerProductsIndex>>,
+            TError
+        >
+    }
 }
 
 export type RegisterProductsIndexQueryResult = NonNullable<
@@ -123,7 +138,11 @@ export function useRegisterProductsIndex<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerProductsIndex>>,
+        TError
+    >
 } {
     const queryOptions = getRegisterProductsIndexQueryOptions(options)
 
@@ -135,12 +154,16 @@ export function useRegisterProductsIndex<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerProductsIndex>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof registerProductsIndex>>,
         TError
     >
 
@@ -203,12 +226,17 @@ export const registerProductsShow = async (
 export const getRegisterProductsShowQueryKey = (
     product: MaybeRefOrGetter<number>
 ) => {
-    return [
+    const queryKey = [
         import.meta.env.VITE_API_BASE_URL,
         'register',
         'products',
         product,
     ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerProductsShow>>,
+        AuthenticationExceptionResponse | ModelNotFoundExceptionResponse
+    >
 }
 
 export const getRegisterProductsShowQueryOptions = <
@@ -247,7 +275,13 @@ export const getRegisterProductsShowQueryOptions = <
         Awaited<ReturnType<typeof registerProductsShow>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerProductsShow>>,
+            TError
+        >
+    }
 }
 
 export type RegisterProductsShowQueryResult = NonNullable<
@@ -273,7 +307,11 @@ export function useRegisterProductsShow<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerProductsShow>>,
+        TError
+    >
 } {
     const queryOptions = getRegisterProductsShowQueryOptions(product, options)
 
@@ -285,12 +323,16 @@ export function useRegisterProductsShow<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerProductsShow>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof registerProductsShow>>,
         TError
     >
 

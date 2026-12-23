@@ -139,13 +139,18 @@ export const getStockLossesIndexQueryKey = (
     stockLocation: MaybeRefOrGetter<number>,
     operatingDay: MaybeRefOrGetter<number>
 ) => {
-    return [
+    const queryKey = [
         import.meta.env.VITE_API_BASE_URL,
         'stock',
         stockLocation,
         operatingDay,
         'losses',
     ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof stockLossesIndex>>,
+        AuthenticationExceptionResponse | ModelNotFoundExceptionResponse
+    >
 }
 
 export const getStockLossesIndexQueryOptions = <
@@ -192,7 +197,13 @@ export const getStockLossesIndexQueryOptions = <
         Awaited<ReturnType<typeof stockLossesIndex>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof stockLossesIndex>>,
+            TError
+        >
+    }
 }
 
 export type StockLossesIndexQueryResult = NonNullable<
@@ -219,7 +230,11 @@ export function useStockLossesIndex<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof stockLossesIndex>>,
+        TError
+    >
 } {
     const queryOptions = getStockLossesIndexQueryOptions(
         stockLocation,
@@ -235,12 +250,16 @@ export function useStockLossesIndex<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof stockLossesIndex>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof stockLossesIndex>>,
         TError
     >
 
