@@ -75,12 +75,17 @@ export const registerSeasonsCurrent = async (
 }
 
 export const getRegisterSeasonsCurrentQueryKey = () => {
-    return [
+    const queryKey = [
         import.meta.env.VITE_API_BASE_URL,
         'register',
         'seasons',
         'current',
     ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerSeasonsCurrent>>,
+        AuthenticationExceptionResponse | RegisterSeasonsCurrent404
+    >
 }
 
 export const getRegisterSeasonsCurrentQueryOptions = <
@@ -108,7 +113,13 @@ export const getRegisterSeasonsCurrentQueryOptions = <
         Awaited<ReturnType<typeof registerSeasonsCurrent>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerSeasonsCurrent>>,
+            TError
+        >
+    }
 }
 
 export type RegisterSeasonsCurrentQueryResult = NonNullable<
@@ -133,7 +144,11 @@ export function useRegisterSeasonsCurrent<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerSeasonsCurrent>>,
+        TError
+    >
 } {
     const queryOptions = getRegisterSeasonsCurrentQueryOptions(options)
 
@@ -145,12 +160,16 @@ export function useRegisterSeasonsCurrent<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerSeasonsCurrent>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof registerSeasonsCurrent>>,
         TError
     >
 

@@ -464,12 +464,17 @@ export const registerOperatingDaysShow = async (
 export const getRegisterOperatingDaysShowQueryKey = (
     operatingDay: MaybeRefOrGetter<number>
 ) => {
-    return [
+    const queryKey = [
         import.meta.env.VITE_API_BASE_URL,
         'register',
         'days',
         operatingDay,
     ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerOperatingDaysShow>>,
+        AuthenticationExceptionResponse | ModelNotFoundExceptionResponse
+    >
 }
 
 export const getRegisterOperatingDaysShowQueryOptions = <
@@ -513,7 +518,13 @@ export const getRegisterOperatingDaysShowQueryOptions = <
         Awaited<ReturnType<typeof registerOperatingDaysShow>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerOperatingDaysShow>>,
+            TError
+        >
+    }
 }
 
 export type RegisterOperatingDaysShowQueryResult = NonNullable<
@@ -539,7 +550,11 @@ export function useRegisterOperatingDaysShow<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerOperatingDaysShow>>,
+        TError
+    >
 } {
     const queryOptions = getRegisterOperatingDaysShowQueryOptions(
         operatingDay,
@@ -554,12 +569,16 @@ export function useRegisterOperatingDaysShow<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerOperatingDaysShow>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof registerOperatingDaysShow>>,
         TError
     >
 
@@ -621,12 +640,17 @@ export const registerOperatingDaysCurrent = async (
 }
 
 export const getRegisterOperatingDaysCurrentQueryKey = () => {
-    return [
+    const queryKey = [
         import.meta.env.VITE_API_BASE_URL,
         'register',
         'days',
         'current',
     ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerOperatingDaysCurrent>>,
+        AuthenticationExceptionResponse | RegisterOperatingDaysCurrent404
+    >
 }
 
 export const getRegisterOperatingDaysCurrentQueryOptions = <
@@ -655,7 +679,13 @@ export const getRegisterOperatingDaysCurrentQueryOptions = <
         Awaited<ReturnType<typeof registerOperatingDaysCurrent>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerOperatingDaysCurrent>>,
+            TError
+        >
+    }
 }
 
 export type RegisterOperatingDaysCurrentQueryResult = NonNullable<
@@ -680,7 +710,11 @@ export function useRegisterOperatingDaysCurrent<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerOperatingDaysCurrent>>,
+        TError
+    >
 } {
     const queryOptions = getRegisterOperatingDaysCurrentQueryOptions(options)
 
@@ -692,12 +726,16 @@ export function useRegisterOperatingDaysCurrent<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerOperatingDaysCurrent>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof registerOperatingDaysCurrent>>,
         TError
     >
 
@@ -759,12 +797,18 @@ export const registerOperatingDaysPreviousUnclosed = async (
 }
 
 export const getRegisterOperatingDaysPreviousUnclosedQueryKey = () => {
-    return [
+    const queryKey = [
         import.meta.env.VITE_API_BASE_URL,
         'register',
         'days',
         'previous-unclosed',
     ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerOperatingDaysPreviousUnclosed>>,
+        | AuthenticationExceptionResponse
+        | RegisterOperatingDaysPreviousUnclosed404
+    >
 }
 
 export const getRegisterOperatingDaysPreviousUnclosedQueryOptions = <
@@ -795,7 +839,13 @@ export const getRegisterOperatingDaysPreviousUnclosedQueryOptions = <
         Awaited<ReturnType<typeof registerOperatingDaysPreviousUnclosed>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerOperatingDaysPreviousUnclosed>>,
+            TError
+        >
+    }
 }
 
 export type RegisterOperatingDaysPreviousUnclosedQueryResult = NonNullable<
@@ -824,7 +874,11 @@ export function useRegisterOperatingDaysPreviousUnclosed<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerOperatingDaysPreviousUnclosed>>,
+        TError
+    >
 } {
     const queryOptions =
         getRegisterOperatingDaysPreviousUnclosedQueryOptions(options)
@@ -837,12 +891,16 @@ export function useRegisterOperatingDaysPreviousUnclosed<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerOperatingDaysPreviousUnclosed>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof registerOperatingDaysPreviousUnclosed>>,
         TError
     >
 
