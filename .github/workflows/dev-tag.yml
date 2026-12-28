@@ -13,7 +13,7 @@ jobs:
     tag:
         permissions:
             contents: read
-        uses: tir-lavigny/ci/.github/workflows/dev-tag.yml@099277c19df122ae88e66327cec9c1d326a943a3 # v1.1.1
+        uses: tir-lavigny/ci/.github/workflows/dev-tag.yml@8a7cf01e6d9087b7360ab1a55491563721ca54fa # v3.1.0
         with:
             force: true
         secrets:
