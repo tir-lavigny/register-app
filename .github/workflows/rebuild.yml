@@ -16,7 +16,7 @@ jobs:
         permissions:
             contents: read
             packages: read
-        uses: tir-lavigny/ci/.github/workflows/rebuild-tags.yml@7c86611357aaec84003d0b0ea4b2fe4eb00e8d77 # v3.0.1
+        uses: tir-lavigny/ci/.github/workflows/rebuild-tags.yml@8a7cf01e6d9087b7360ab1a55491563721ca54fa # v3.1.0
         with:
             images: ghcr.io/tir-lavigny/register-web
             force: ${{ github.event_name == 'workflow_dispatch' }}
@@ -64,7 +64,7 @@ jobs:
             needs.build-staging.result != 'cancelled'
         permissions:
             contents: read
-        uses: tir-lavigny/ci/.github/workflows/review-issue.yml@7c86611357aaec84003d0b0ea4b2fe4eb00e8d77 # v3.0.1
+        uses: tir-lavigny/ci/.github/workflows/review-issue.yml@8a7cf01e6d9087b7360ab1a55491563721ca54fa # v3.1.0
         with:
             title: '[rev] register-app — production image ready for review'
             production_url: https://register.tir-lavigny.ch
