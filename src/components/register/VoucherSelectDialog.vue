@@ -12,7 +12,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog'
-import { extractData } from '@/lib/utils'
+import { extractData, formatDiscount } from '@/lib/utils'
 
 const props = defineProps<{
     open: boolean
@@ -57,17 +57,6 @@ watch(
 const selectedVouchers = computed(() =>
     vouchers.value.filter((voucher) => localSelected.value.includes(voucher.id))
 )
-
-function formatDiscount(voucher: Voucher): string {
-    if (
-        voucher.discount_percent &&
-        Number.parseFloat(voucher.discount_percent) > 0
-    )
-        return `${Number.parseFloat(voucher.discount_percent)}%`
-    if (voucher.discount_fixed && Number.parseFloat(voucher.discount_fixed) > 0)
-        return `${Number.parseFloat(voucher.discount_fixed).toFixed(2)} CHF`
-    return ''
-}
 
 function isSelected(voucher: Voucher): boolean {
     return localSelected.value.includes(voucher.id)

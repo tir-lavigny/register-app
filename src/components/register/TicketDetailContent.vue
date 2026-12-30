@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { toast } from 'vue-sonner'
 
 import { useRegisterTicketsRefund } from '@/api/generated/ticket/ticket'
 import type { TicketItemResource, TicketResource } from '@/api/model'
@@ -17,6 +18,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { Permissions, hasPermission } from '@/lib/permissions'
+import { formatDateTime } from '@/lib/utils'
+import { useOperatingDayStore } from '@/stores/operating-day'
 
 const props = defineProps<{
     ticket: TicketResource
@@ -29,8 +32,17 @@ const emit = defineEmits<{
 const showRefundDialog = ref(false)
 const isRefunding = ref(false)
 
-const canRefund = hasPermission(Permissions.REFUND_TICKET)
-const isAlreadyRefunded = !!props.ticket.deleted_at
+const dayStore = useOperatingDayStore()
+
+const isAlreadyRefunded = computed(() => props.ticket.deleted_at !== null)
+// The server only refunds the tickets of an open day.
+const canRefund = computed(
+    () =>
+        hasPermission(Permissions.REFUND_TICKET) &&
+        !isAlreadyRefunded.value &&
+        dayStore.isOpen &&
+        dayStore.dayId === props.ticket.operating_day_id
+)
 
 const refundMutation = useRegisterTicketsRefund()
 
@@ -104,14 +116,18 @@ function formatPayment(method: string): string {
 async function handleRefund() {
     isRefunding.value = true
     try {
-        await refundMutation.mutateAsync({
+        const response = await refundMutation.mutateAsync({
             ticket: props.ticket.id,
             headers: { 'Idempotency-Key': newIdempotencyKey() },
         })
-        emit('refunded')
         showRefundDialog.value = false
-    } catch (error) {
-        console.error('Erreur lors du remboursement:', error)
+        if (response.status === 200) {
+            emit('refunded')
+        } else {
+            toast.error("Le ticket n'a pas pu être remboursé.")
+        }
+    } catch {
+        toast.error("Le ticket n'a pas pu être remboursé.")
     } finally {
         isRefunding.value = false
     }
@@ -121,15 +137,34 @@ async function handleRefund() {
 <template>
     <div class="flex flex-col gap-4">
         <div class="flex items-center justify-between">
-            <span class="text-muted-foreground text-sm"
-                >Ticket #{{ ticket.id }}</span
-            >
-            <span
-                v-if="isAlreadyRefunded"
-                class="bg-destructive/10 text-destructive inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
-            >
-                Annulé
+            <span class="text-muted-foreground text-sm">Date</span>
+            <span class="flex items-center gap-2 text-sm font-medium">
+                <span
+                    v-if="isAlreadyRefunded"
+                    class="bg-destructive/10 text-destructive inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+                >
+                    Annulé
+                </span>
+                {{ formatDateTime(ticket.sold_at) }}
             </span>
+        </div>
+
+        <div v-if="ticket.member" class="flex items-center justify-between">
+            <span class="text-muted-foreground text-sm">Membre</span>
+            <span class="text-sm font-medium"
+                >{{ ticket.member.first_name }}
+                {{ ticket.member.last_name }}</span
+            >
+        </div>
+
+        <div
+            v-if="ticket.stockLocation"
+            class="flex items-center justify-between"
+        >
+            <span class="text-muted-foreground text-sm">Emplacement</span>
+            <span class="text-sm font-medium">{{
+                ticket.stockLocation.name
+            }}</span>
         </div>
 
         <div class="flex items-center justify-between">
@@ -185,7 +220,7 @@ async function handleRefund() {
             </div>
         </div>
 
-        <div v-if="!isAlreadyRefunded && canRefund" class="border-t pt-4">
+        <div v-if="canRefund" class="border-t pt-4">
             <AlertDialog v-model:open="showRefundDialog">
                 <AlertDialogTrigger as-child>
                     <Button

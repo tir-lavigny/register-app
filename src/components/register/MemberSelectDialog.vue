@@ -14,9 +14,13 @@ import {
 import { Input } from '@/components/ui/input'
 import { extractData, normalizeText } from '@/lib/utils'
 
-defineProps<{
-    open: boolean
-}>()
+withDefaults(
+    defineProps<{
+        open: boolean
+        allowNone?: boolean
+    }>(),
+    { allowNone: true }
+)
 
 const emit = defineEmits<{
     'update:open': [value: boolean]
@@ -95,7 +99,7 @@ function handleClear() {
             </div>
 
             <DialogFooter>
-                <Button variant="outline" @click="handleClear"
+                <Button v-if="allowNone" variant="outline" @click="handleClear"
                     >Sans membre</Button
                 >
                 <Button variant="ghost" @click="emit('update:open', false)"

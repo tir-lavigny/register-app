@@ -19,6 +19,18 @@ export function normalizeText(value: string): string {
         .toLowerCase()
 }
 
+/** The discount of a voucher: "50%", "1.20 CHF", or nothing when it has none. */
+export function formatDiscount(voucher: {
+    discount_percent: string | null
+    discount_fixed: string | null
+}): string {
+    const percent = Number.parseFloat(voucher.discount_percent ?? '0')
+    if (percent > 0) return `${percent}%`
+    const fixed = Number.parseFloat(voucher.discount_fixed ?? '0')
+    if (fixed > 0) return `${fixed.toFixed(2)} CHF`
+    return ''
+}
+
 const dateFormatter = new Intl.DateTimeFormat('fr-CH', {
     day: '2-digit',
     month: '2-digit',
