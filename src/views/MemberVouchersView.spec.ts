@@ -103,7 +103,7 @@ describe('MemberVouchersView', () => {
                 ...document.body.querySelectorAll<HTMLElement>(
                     '[role="dialog"] div.cursor-pointer'
                 ),
-            ].find((el) => el.textContent?.includes('Anna Exemple'))
+            ].find((el) => el.textContent?.includes('Exemple'))
             if (!element) throw new Error('Anna is not listed')
             return element
         })

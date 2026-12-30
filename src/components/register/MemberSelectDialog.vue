@@ -34,8 +34,11 @@ const searchQuery = ref('')
 const filteredMembers = computed(() => {
     const q = normalizeText(searchQuery.value)
     if (!q) return members.value
+    // The last name on both sides matches "last first" as well as "first last".
     return members.value.filter((m) =>
-        normalizeText(`${m.first_name} ${m.last_name}`).includes(q)
+        normalizeText(`${m.last_name} ${m.first_name} ${m.last_name}`).includes(
+            q
+        )
     )
 })
 
@@ -84,8 +87,8 @@ function handleClear() {
                         @click="handleSelect(member)"
                     >
                         <span class="text-sm font-medium"
-                            >{{ member.first_name }}
-                            {{ member.last_name }}</span
+                            >{{ member.last_name }}
+                            {{ member.first_name }}</span
                         >
                     </div>
                     <div
