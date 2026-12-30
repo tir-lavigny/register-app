@@ -52,17 +52,13 @@ function mountView() {
     })
 }
 
-async function selectAnna() {
-    const option = await vi.waitFor(() => {
-        const element = [
-            ...document.body.querySelectorAll<HTMLElement>(
-                'div.cursor-pointer'
-            ),
-        ].find((el) => el.textContent?.includes('Anna Exemple'))
-        if (!element) throw new Error('Anna is not listed')
-        return element
-    })
-    option.click()
+function memberCards(wrapper: ReturnType<typeof mountView>) {
+    return wrapper.findAll('.grid button')
+}
+
+async function selectAnna(wrapper: ReturnType<typeof mountView>) {
+    await vi.waitFor(() => expect(memberCards(wrapper)).toHaveLength(3))
+    await memberCards(wrapper)[1].trigger('click')
 }
 
 describe('MemberVouchersView', () => {
@@ -70,9 +66,63 @@ describe('MemberVouchersView', () => {
         document.body.innerHTML = ''
         server.use(
             getRegisterMembersIndexMockHandler({
-                data: [{ id: 4, first_name: 'Anna', last_name: 'Exemple' }],
+                data: [
+                    { id: 5, first_name: 'Bruno', last_name: 'Modèle' },
+                    { id: 4, first_name: 'Anna', last_name: 'Exemple' },
+                    { id: 6, first_name: 'Zoé', last_name: 'Élan' },
+                ],
             })
         )
+    })
+
+    it('shows the members sorted by last name', async () => {
+        const wrapper = mountView()
+
+        await vi.waitFor(() => expect(memberCards(wrapper)).toHaveLength(3))
+
+        expect(memberCards(wrapper).map((card) => card.text())).toEqual([
+            'ÉlanZoé',
+            'ExempleAnna',
+            'ModèleBruno',
+        ])
+    })
+
+    it('opens the vouchers of a member found with the search', async () => {
+        server.use(
+            getRegisterMembersSeasonVouchersMockHandler({ data: [used] })
+        )
+        const wrapper = mountView()
+        await vi.waitFor(() => expect(memberCards(wrapper)).toHaveLength(3))
+        const search = wrapper
+            .findAll('button')
+            .find((button) => button.text() === 'Rechercher un membre...')
+
+        await search?.trigger('click')
+        const option = await vi.waitFor(() => {
+            const element = [
+                ...document.body.querySelectorAll<HTMLElement>(
+                    '[role="dialog"] div.cursor-pointer'
+                ),
+            ].find((el) => el.textContent?.includes('Anna Exemple'))
+            if (!element) throw new Error('Anna is not listed')
+            return element
+        })
+        option.click()
+
+        await vi.waitFor(() => expect(wrapper.text()).toContain('Utilisés (1)'))
+        expect(wrapper.get('h1').text()).toBe('Anna Exemple')
+    })
+
+    it('goes back to the members from the vouchers of a member', async () => {
+        server.use(
+            getRegisterMembersSeasonVouchersMockHandler({ data: [used] })
+        )
+        const wrapper = mountView()
+        await selectAnna(wrapper)
+
+        await wrapper.get('button[aria-label="Retour"]').trigger('click')
+
+        expect(memberCards(wrapper)).toHaveLength(3)
     })
 
     it('lists the available and the used vouchers of the selected member', async () => {
@@ -83,7 +133,7 @@ describe('MemberVouchersView', () => {
         )
         const wrapper = mountView()
 
-        await selectAnna()
+        await selectAnna(wrapper)
 
         await vi.waitFor(() =>
             expect(wrapper.text()).toContain('Disponibles (1)')
@@ -117,7 +167,7 @@ describe('MemberVouchersView', () => {
             )
         )
         const wrapper = mountView()
-        await selectAnna()
+        await selectAnna(wrapper)
         await vi.waitFor(() =>
             expect(wrapper.find('section button').exists()).toBe(true)
         )
@@ -141,7 +191,7 @@ describe('MemberVouchersView', () => {
         )
         const wrapper = mountView()
 
-        await selectAnna()
+        await selectAnna(wrapper)
 
         await vi.waitFor(() =>
             expect(wrapper.text()).toContain('Impossible de charger les bons')

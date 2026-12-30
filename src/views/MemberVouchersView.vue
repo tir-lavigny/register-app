@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ArrowLeft, ChevronRight, Tag } from '@lucide/vue'
+import { ArrowLeft, ChevronRight } from '@lucide/vue'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useRegisterMembersSeasonVouchers } from '@/api/generated/member/member'
-import MemberSelectDialog from '@/components/register/MemberSelectDialog.vue'
+import MemberGrid from '@/components/register/MemberGrid.vue'
 import TicketDetail from '@/components/register/TicketDetail.vue'
 import { Button } from '@/components/ui/button'
 import AppLayout from '@/layouts/AppLayout.vue'
@@ -15,7 +15,6 @@ const router = useRouter()
 const dayStore = useOperatingDayStore()
 
 const member = ref<{ id: number; name: string } | null>(null)
-const showMemberDialog = ref(true)
 const selectedTicketId = ref<number | null>(null)
 const showTicket = ref(false)
 
@@ -41,6 +40,14 @@ onMounted(async () => {
     }
 })
 
+function goBack() {
+    if (member.value) {
+        member.value = null
+    } else {
+        router.push('/register')
+    }
+}
+
 function openTicket(ticketId: number | null) {
     selectedTicketId.value = ticketId
     showTicket.value = true
@@ -60,7 +67,7 @@ async function handleRefunded() {
                     variant="ghost"
                     size="icon"
                     aria-label="Retour"
-                    @click="router.push('/register')"
+                    @click="goBack"
                 >
                     <ArrowLeft class="size-5" />
                 </Button>
@@ -72,24 +79,9 @@ async function handleRefunded() {
                         Bons de la saison en cours
                     </p>
                 </div>
-                <Button
-                    v-if="member"
-                    variant="outline"
-                    @click="showMemberDialog = true"
-                    >Changer</Button
-                >
             </div>
 
-            <div
-                v-if="!member"
-                class="text-muted-foreground flex flex-col items-center gap-3 py-12 text-center text-sm"
-            >
-                <Tag class="size-10" />
-                <span>Sélectionnez un membre pour voir ses bons</span>
-                <Button @click="showMemberDialog = true"
-                    >Sélectionner un membre</Button
-                >
-            </div>
+            <MemberGrid v-if="!member" @select="member = $event" />
 
             <p
                 v-else-if="isLoading"
@@ -169,12 +161,6 @@ async function handleRefunded() {
                     </button>
                 </section>
             </template>
-
-            <MemberSelectDialog
-                v-model:open="showMemberDialog"
-                :allow-none="false"
-                @select="member = $event"
-            />
 
             <TicketDetail
                 v-model:open="showTicket"
