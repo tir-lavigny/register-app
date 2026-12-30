@@ -81,9 +81,9 @@ describe('MemberVouchersView', () => {
         await vi.waitFor(() => expect(memberCards(wrapper)).toHaveLength(3))
 
         expect(memberCards(wrapper).map((card) => card.text())).toEqual([
-            'ÉlanZoé',
-            'ExempleAnna',
-            'ModèleBruno',
+            'Élan Zoé',
+            'Exemple Anna',
+            'Modèle Bruno',
         ])
     })
 

@@ -1,28 +1,19 @@
 <script setup lang="ts">
 import { Search } from '@lucide/vue'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 
-import { useRegisterMembersIndex } from '@/api/generated/member/member'
-import type { MemberResource } from '@/api/model'
-import { extractData } from '@/lib/utils'
+import { useMembers } from '@/composables/useMembers'
 
+import MemberCard from './MemberCard.vue'
 import MemberSelectDialog from './MemberSelectDialog.vue'
 
 const emit = defineEmits<{
     select: [member: { id: number; name: string }]
 }>()
 
-const { data, isLoading } = useRegisterMembersIndex()
+const { members, isLoading } = useMembers()
 
 const showSearch = ref(false)
-
-const members = computed(() =>
-    [...extractData<MemberResource>(data.value)].sort(
-        (a, b) =>
-            a.last_name.localeCompare(b.last_name, 'fr') ||
-            a.first_name.localeCompare(b.first_name, 'fr')
-    )
-)
 
 function handleSelect(member: { id: number; name: string } | null) {
     if (member) emit('select', member)
@@ -55,25 +46,17 @@ function handleSelect(member: { id: number; name: string } | null) {
         </p>
 
         <div v-else class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <button
+            <MemberCard
                 v-for="member in members"
                 :key="member.id"
-                type="button"
-                class="bg-card hover:bg-accent active:bg-accent flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded-lg border p-3 text-center transition-colors"
+                :member="member"
                 @click="
                     handleSelect({
                         id: member.id,
                         name: `${member.first_name} ${member.last_name}`,
                     })
                 "
-            >
-                <span class="text-sm leading-tight font-medium">{{
-                    member.last_name
-                }}</span>
-                <span class="text-muted-foreground text-sm">{{
-                    member.first_name
-                }}</span>
-            </button>
+            />
         </div>
 
         <MemberSelectDialog
