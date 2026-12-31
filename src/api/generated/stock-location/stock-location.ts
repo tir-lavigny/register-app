@@ -68,7 +68,16 @@ export const stockLocationsIndex = async (
 }
 
 export const getStockLocationsIndexQueryKey = () => {
-    return [import.meta.env.VITE_API_BASE_URL, 'stock', 'locations'] as const
+    const queryKey = [
+        import.meta.env.VITE_API_BASE_URL,
+        'stock',
+        'locations',
+    ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof stockLocationsIndex>>,
+        AuthenticationExceptionResponse
+    >
 }
 
 export const getStockLocationsIndexQueryOptions = <
@@ -96,7 +105,13 @@ export const getStockLocationsIndexQueryOptions = <
         Awaited<ReturnType<typeof stockLocationsIndex>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof stockLocationsIndex>>,
+            TError
+        >
+    }
 }
 
 export type StockLocationsIndexQueryResult = NonNullable<
@@ -120,7 +135,11 @@ export function useStockLocationsIndex<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof stockLocationsIndex>>,
+        TError
+    >
 } {
     const queryOptions = getStockLocationsIndexQueryOptions(options)
 
@@ -132,12 +151,16 @@ export function useStockLocationsIndex<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof stockLocationsIndex>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof stockLocationsIndex>>,
         TError
     >
 

@@ -4,8 +4,8 @@
  * Tir Lavigny
  * OpenAPI spec version: 0.0.1
  */
-import type { Ticket } from './ticket'
+import type { RegisterTicketsShow200Data } from './registerTicketsShow200Data'
 
 export type RegisterTicketsShow200 = {
-    data: Ticket
+    data: RegisterTicketsShow200Data
 }

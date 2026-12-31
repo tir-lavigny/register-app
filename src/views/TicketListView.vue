@@ -14,7 +14,7 @@ import { useOperatingDayStore } from '@/stores/operating-day'
 const router = useRouter()
 const dayStore = useOperatingDayStore()
 
-const selectedTicket = ref<TicketResource | null>(null)
+const selectedTicketId = ref<number | null>(null)
 const showDetail = ref(false)
 
 const allTickets = computed(() => [
@@ -38,13 +38,12 @@ onMounted(async () => {
 })
 
 function handleSelectTicket(ticket: TicketResource) {
-    selectedTicket.value = ticket
+    selectedTicketId.value = ticket.id
     showDetail.value = true
 }
 
 async function handleRefunded() {
     showDetail.value = false
-    selectedTicket.value = null
     await dayStore.refreshDay()
 }
 </script>
@@ -73,7 +72,7 @@ async function handleRefunded() {
 
             <TicketDetail
                 v-model:open="showDetail"
-                :ticket="selectedTicket"
+                :ticket-id="selectedTicketId"
                 @refunded="handleRefunded"
             />
         </div>

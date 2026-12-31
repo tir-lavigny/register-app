@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PackageX, ReceiptText, Tickets, XCircle } from '@lucide/vue'
+import { PackageX, ReceiptText, Tag, Tickets, XCircle } from '@lucide/vue'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -97,6 +97,20 @@ onMounted(async () => {
                     >
                         <Tickets class="text-primary size-8" />
                         <span class="text-lg font-medium">Tickets du jour</span>
+                    </CardContent>
+                </Card>
+
+                <Card
+                    class="hover:bg-accent cursor-pointer transition-colors"
+                    @click="router.push('/register/vouchers')"
+                >
+                    <CardContent
+                        class="flex flex-col items-center gap-3 p-6 text-center"
+                    >
+                        <Tag class="text-primary size-8" />
+                        <span class="text-lg font-medium"
+                            >Bons des membres</span
+                        >
                     </CardContent>
                 </Card>
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { cn, extractData, normalizeText } from './utils'
+import { cn, extractData, formatDiscount, normalizeText } from './utils'
 
 describe('cn', () => {
     it('merges single class', () => {
@@ -48,5 +48,18 @@ describe('extractData', () => {
 describe('normalizeText', () => {
     it('strips accents and lowercases', () => {
         expect(normalizeText('Éléonore')).toBe('eleonore')
+    })
+})
+
+describe('formatDiscount', () => {
+    it.each([
+        ['50.00', null, '50%'],
+        [null, '1.2', '1.20 CHF'],
+        ['0.00', '1.20', '1.20 CHF'],
+        [null, null, ''],
+    ])('formats %s and %s as "%s"', (percent, fixed, expected) => {
+        expect(
+            formatDiscount({ discount_percent: percent, discount_fixed: fixed })
+        ).toBe(expected)
     })
 })

@@ -349,7 +349,12 @@ export const me = async (options?: RequestInit): Promise<meResponse> => {
 }
 
 export const getMeQueryKey = () => {
-    return [import.meta.env.VITE_API_BASE_URL, 'auth', 'me'] as const
+    const queryKey = [import.meta.env.VITE_API_BASE_URL, 'auth', 'me'] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof me>>,
+        AuthenticationExceptionResponse
+    >
 }
 
 export const getMeQueryOptions = <
@@ -373,7 +378,7 @@ export const getMeQueryOptions = <
         Awaited<ReturnType<typeof me>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError> }
 }
 
 export type MeQueryResult = NonNullable<Awaited<ReturnType<typeof me>>>
@@ -391,7 +396,7 @@ export function useMe<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>
 } {
     const queryOptions = getMeQueryOptions(options)
 
@@ -403,12 +408,12 @@ export function useMe<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof me>>, TError>
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof me>>,
         TError
     >
 

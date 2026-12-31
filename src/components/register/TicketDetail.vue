@@ -2,7 +2,7 @@
 import { createReusableTemplate, useMediaQuery } from '@vueuse/core'
 import { computed } from 'vue'
 
-import type { TicketResource } from '@/api/model'
+import { useRegisterTicketsShow } from '@/api/generated/ticket/ticket'
 import {
     Drawer,
     DrawerContent,
@@ -20,7 +20,7 @@ import TicketDetailContent from './TicketDetailContent.vue'
 
 const props = defineProps<{
     open: boolean
-    ticket: TicketResource | null
+    ticketId: number | null
 }>()
 
 const emit = defineEmits<{
@@ -30,20 +30,19 @@ const emit = defineEmits<{
 
 const isDesktop = useMediaQuery('(min-width: 768px)')
 
-const [DefineContent, ReuseContent] = createReusableTemplate<{
-    ticket: TicketResource
-}>()
+const [DefineContent, ReuseContent] = createReusableTemplate()
 
-function formatTime(iso: string): string {
-    const date = new Date(iso)
-    return new Intl.DateTimeFormat('fr-CH', {
-        hour: '2-digit',
-        minute: '2-digit',
-    }).format(date)
-}
+const { data, isLoading, refetch } = useRegisterTicketsShow(
+    () => props.ticketId ?? 0,
+    {
+        query: {
+            enabled: computed(() => props.open && props.ticketId !== null),
+        },
+    }
+)
 
-const title = computed(() =>
-    props.ticket ? formatTime(props.ticket.sold_at) : 'Ticket'
+const ticket = computed(() =>
+    data.value?.status === 200 ? data.value.data.data : null
 )
 
 function handleClose() {
@@ -51,22 +50,36 @@ function handleClose() {
 }
 
 function handleRefunded() {
+    refetch()
     emit('refunded')
 }
 </script>
 
 <template>
-    <DefineContent v-slot="{ ticket: slotTicket }">
-        <TicketDetailContent :ticket="slotTicket" @refunded="handleRefunded" />
+    <DefineContent>
+        <p
+            v-if="isLoading"
+            class="text-muted-foreground py-12 text-center text-sm"
+        >
+            Chargement…
+        </p>
+        <TicketDetailContent
+            v-else-if="ticket"
+            :ticket="ticket"
+            @refunded="handleRefunded"
+        />
+        <p v-else class="text-muted-foreground py-12 text-center text-sm">
+            Impossible de charger ce ticket
+        </p>
     </DefineContent>
 
     <Sheet v-if="isDesktop" :open="open" @update:open="handleClose">
         <SheetContent side="right">
             <SheetHeader>
-                <SheetTitle>{{ title }}</SheetTitle>
+                <SheetTitle>Ticket #{{ ticketId }}</SheetTitle>
             </SheetHeader>
             <div class="overflow-y-auto px-4 pb-4">
-                <ReuseContent v-if="ticket" :ticket="ticket" />
+                <ReuseContent />
             </div>
         </SheetContent>
     </Sheet>
@@ -74,10 +87,10 @@ function handleRefunded() {
     <Drawer v-else :open="open" @update:open="handleClose">
         <DrawerContent>
             <DrawerHeader>
-                <DrawerTitle>{{ title }}</DrawerTitle>
+                <DrawerTitle>Ticket #{{ ticketId }}</DrawerTitle>
             </DrawerHeader>
             <div class="overflow-y-auto px-4 pb-4">
-                <ReuseContent v-if="ticket" :ticket="ticket" />
+                <ReuseContent />
             </div>
         </DrawerContent>
     </Drawer>

@@ -71,6 +71,34 @@ export const getRegisterOperatingDaysStoreResponseMock = (
                     faker.date.past().toISOString().slice(0, 19) + 'Z',
                     null,
                 ]),
+                member: faker.helpers.arrayElement([
+                    {
+                        id: faker.number.int(),
+                        first_name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                        last_name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                    },
+                    null,
+                ]),
+                stockLocation: faker.helpers.arrayElement([
+                    {
+                        id: faker.number.int(),
+                        name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                        description: faker.helpers.arrayElement([
+                            faker.string.alpha({
+                                length: { min: 10, max: 20 },
+                            }),
+                            null,
+                        ]),
+                        active: faker.datatype.boolean(),
+                    },
+                    undefined,
+                ]),
                 ticketItems: faker.helpers.arrayElement([
                     Array.from(
                         { length: faker.number.int({ min: 1, max: 10 }) },
@@ -361,6 +389,34 @@ export const getRegisterOperatingDaysUpdateResponseMock = (
                 updated_at: faker.helpers.arrayElement([
                     faker.date.past().toISOString().slice(0, 19) + 'Z',
                     null,
+                ]),
+                member: faker.helpers.arrayElement([
+                    {
+                        id: faker.number.int(),
+                        first_name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                        last_name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                    },
+                    null,
+                ]),
+                stockLocation: faker.helpers.arrayElement([
+                    {
+                        id: faker.number.int(),
+                        name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                        description: faker.helpers.arrayElement([
+                            faker.string.alpha({
+                                length: { min: 10, max: 20 },
+                            }),
+                            null,
+                        ]),
+                        active: faker.datatype.boolean(),
+                    },
+                    undefined,
                 ]),
                 ticketItems: faker.helpers.arrayElement([
                     Array.from(
@@ -653,6 +709,34 @@ export const getRegisterOperatingDaysShowResponseMock = (
                     faker.date.past().toISOString().slice(0, 19) + 'Z',
                     null,
                 ]),
+                member: faker.helpers.arrayElement([
+                    {
+                        id: faker.number.int(),
+                        first_name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                        last_name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                    },
+                    null,
+                ]),
+                stockLocation: faker.helpers.arrayElement([
+                    {
+                        id: faker.number.int(),
+                        name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                        description: faker.helpers.arrayElement([
+                            faker.string.alpha({
+                                length: { min: 10, max: 20 },
+                            }),
+                            null,
+                        ]),
+                        active: faker.datatype.boolean(),
+                    },
+                    undefined,
+                ]),
                 ticketItems: faker.helpers.arrayElement([
                     Array.from(
                         { length: faker.number.int({ min: 1, max: 10 }) },
@@ -944,6 +1028,34 @@ export const getRegisterOperatingDaysCurrentResponseMock = (
                     faker.date.past().toISOString().slice(0, 19) + 'Z',
                     null,
                 ]),
+                member: faker.helpers.arrayElement([
+                    {
+                        id: faker.number.int(),
+                        first_name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                        last_name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                    },
+                    null,
+                ]),
+                stockLocation: faker.helpers.arrayElement([
+                    {
+                        id: faker.number.int(),
+                        name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                        description: faker.helpers.arrayElement([
+                            faker.string.alpha({
+                                length: { min: 10, max: 20 },
+                            }),
+                            null,
+                        ]),
+                        active: faker.datatype.boolean(),
+                    },
+                    undefined,
+                ]),
                 ticketItems: faker.helpers.arrayElement([
                     Array.from(
                         { length: faker.number.int({ min: 1, max: 10 }) },
@@ -1233,6 +1345,34 @@ export const getRegisterOperatingDaysPreviousUnclosedResponseMock = (
                 updated_at: faker.helpers.arrayElement([
                     faker.date.past().toISOString().slice(0, 19) + 'Z',
                     null,
+                ]),
+                member: faker.helpers.arrayElement([
+                    {
+                        id: faker.number.int(),
+                        first_name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                        last_name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                    },
+                    null,
+                ]),
+                stockLocation: faker.helpers.arrayElement([
+                    {
+                        id: faker.number.int(),
+                        name: faker.string.alpha({
+                            length: { min: 10, max: 20 },
+                        }),
+                        description: faker.helpers.arrayElement([
+                            faker.string.alpha({
+                                length: { min: 10, max: 20 },
+                            }),
+                            null,
+                        ]),
+                        active: faker.datatype.boolean(),
+                    },
+                    undefined,
                 ]),
                 ticketItems: faker.helpers.arrayElement([
                     Array.from(

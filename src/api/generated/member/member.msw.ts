@@ -9,16 +9,19 @@ import { HttpResponse, http } from 'msw'
 
 import type {
     RegisterMembersIndex200,
+    RegisterMembersSeasonVouchers200,
     RegisterMembersVouchers200,
 } from '../../model'
 
 import {
     getRegisterMembersIndexResponseMock,
+    getRegisterMembersSeasonVouchersResponseMock,
     getRegisterMembersVouchersResponseMock,
 } from './member.faker'
 
 export {
     getRegisterMembersIndexResponseMock,
+    getRegisterMembersSeasonVouchersResponseMock,
     getRegisterMembersVouchersResponseMock,
 } from './member.faker'
 
@@ -72,7 +75,36 @@ export const getRegisterMembersVouchersMockHandler = (
         options
     )
 }
+
+export const getRegisterMembersSeasonVouchersMockHandler = (
+    overrideResponse?:
+        | RegisterMembersSeasonVouchers200
+        | ((
+              info: Parameters<HttpResponseResolver<{ member: string }>>[0]
+          ) =>
+              | Promise<RegisterMembersSeasonVouchers200>
+              | RegisterMembersSeasonVouchers200),
+    options?: RequestHandlerOptions
+) => {
+    return http.get<{ member: string }>(
+        '*/register/members/:member/season-vouchers',
+        async (
+            info: Parameters<HttpResponseResolver<{ member: string }>>[0]
+        ) => {
+            return HttpResponse.json(
+                overrideResponse !== undefined
+                    ? typeof overrideResponse === 'function'
+                        ? await overrideResponse(info)
+                        : overrideResponse
+                    : getRegisterMembersSeasonVouchersResponseMock(),
+                { status: 200 }
+            )
+        },
+        options
+    )
+}
 export const getMemberMock = () => [
     getRegisterMembersIndexMockHandler(),
     getRegisterMembersVouchersMockHandler(),
+    getRegisterMembersSeasonVouchersMockHandler(),
 ]

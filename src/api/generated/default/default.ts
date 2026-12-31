@@ -61,7 +61,12 @@ export const healthCheckApi = async (
 }
 
 export const getHealthCheckApiQueryKey = () => {
-    return [import.meta.env.VITE_API_BASE_URL, 'health'] as const
+    const queryKey = [import.meta.env.VITE_API_BASE_URL, 'health'] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof healthCheckApi>>,
+        HealthCheckApi503
+    >
 }
 
 export const getHealthCheckApiQueryOptions = <
@@ -89,7 +94,13 @@ export const getHealthCheckApiQueryOptions = <
         Awaited<ReturnType<typeof healthCheckApi>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof healthCheckApi>>,
+            TError
+        >
+    }
 }
 
 export type HealthCheckApiQueryResult = NonNullable<
@@ -113,7 +124,11 @@ export function useHealthCheckApi<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof healthCheckApi>>,
+        TError
+    >
 } {
     const queryOptions = getHealthCheckApiQueryOptions(options)
 
@@ -125,12 +140,16 @@ export function useHealthCheckApi<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof healthCheckApi>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof healthCheckApi>>,
         TError
     >
 

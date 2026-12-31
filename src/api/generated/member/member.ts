@@ -21,6 +21,7 @@ import type {
     AuthenticationExceptionResponse,
     ModelNotFoundExceptionResponse,
     RegisterMembersIndex200,
+    RegisterMembersSeasonVouchers200,
     RegisterMembersVouchers200,
 } from '../../model'
 
@@ -71,7 +72,16 @@ export const registerMembersIndex = async (
 }
 
 export const getRegisterMembersIndexQueryKey = () => {
-    return [import.meta.env.VITE_API_BASE_URL, 'register', 'members'] as const
+    const queryKey = [
+        import.meta.env.VITE_API_BASE_URL,
+        'register',
+        'members',
+    ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerMembersIndex>>,
+        AuthenticationExceptionResponse
+    >
 }
 
 export const getRegisterMembersIndexQueryOptions = <
@@ -99,7 +109,13 @@ export const getRegisterMembersIndexQueryOptions = <
         Awaited<ReturnType<typeof registerMembersIndex>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerMembersIndex>>,
+            TError
+        >
+    }
 }
 
 export type RegisterMembersIndexQueryResult = NonNullable<
@@ -123,7 +139,11 @@ export function useRegisterMembersIndex<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerMembersIndex>>,
+        TError
+    >
 } {
     const queryOptions = getRegisterMembersIndexQueryOptions(options)
 
@@ -135,12 +155,16 @@ export function useRegisterMembersIndex<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerMembersIndex>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof registerMembersIndex>>,
         TError
     >
 
@@ -204,13 +228,18 @@ export const registerMembersVouchers = async (
 export const getRegisterMembersVouchersQueryKey = (
     member: MaybeRefOrGetter<number>
 ) => {
-    return [
+    const queryKey = [
         import.meta.env.VITE_API_BASE_URL,
         'register',
         'members',
         member,
         'vouchers',
     ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerMembersVouchers>>,
+        AuthenticationExceptionResponse | ModelNotFoundExceptionResponse
+    >
 }
 
 export const getRegisterMembersVouchersQueryOptions = <
@@ -249,7 +278,13 @@ export const getRegisterMembersVouchersQueryOptions = <
         Awaited<ReturnType<typeof registerMembersVouchers>>,
         TError,
         TData
-    > & { queryKey: DataTag<QueryKey, TData, TError> }
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerMembersVouchers>>,
+            TError
+        >
+    }
 }
 
 export type RegisterMembersVouchersQueryResult = NonNullable<
@@ -275,7 +310,11 @@ export function useRegisterMembersVouchers<
     },
     queryClient?: QueryClient
 ): UseQueryReturnType<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerMembersVouchers>>,
+        TError
+    >
 } {
     const queryOptions = getRegisterMembersVouchersQueryOptions(member, options)
 
@@ -287,12 +326,198 @@ export function useRegisterMembersVouchers<
         >,
         queryClient
     ) as UseQueryReturnType<TData, TError> & {
-        queryKey: DataTag<QueryKey, TData, TError>
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerMembersVouchers>>,
+            TError
+        >
     }
 
     query.queryKey = unref(queryOptions).queryKey as DataTag<
         QueryKey,
-        TData,
+        Awaited<ReturnType<typeof registerMembersVouchers>>,
+        TError
+    >
+
+    return query
+}
+
+export type registerMembersSeasonVouchersResponse200 = {
+    data: RegisterMembersSeasonVouchers200
+    status: 200
+}
+
+export type registerMembersSeasonVouchersResponse401 = {
+    data: AuthenticationExceptionResponse
+    status: 401
+}
+
+export type registerMembersSeasonVouchersResponse404 = {
+    data: ModelNotFoundExceptionResponse
+    status: 404
+}
+
+export type registerMembersSeasonVouchersResponseSuccess =
+    registerMembersSeasonVouchersResponse200 & {
+        headers: Headers
+    }
+export type registerMembersSeasonVouchersResponseError = (
+    | registerMembersSeasonVouchersResponse401
+    | registerMembersSeasonVouchersResponse404
+) & {
+    headers: Headers
+}
+
+export type registerMembersSeasonVouchersResponse =
+    | registerMembersSeasonVouchersResponseSuccess
+    | registerMembersSeasonVouchersResponseError
+
+export const getRegisterMembersSeasonVouchersUrl = (member: number) => {
+    return `${import.meta.env.VITE_API_BASE_URL}/register/members/${member}/season-vouchers`
+}
+
+/**
+ * @summary Every voucher of the member for the current season, used or not. A refunded ticket frees its vouchers
+ */
+export const registerMembersSeasonVouchers = async (
+    member: number,
+    options?: RequestInit
+): Promise<registerMembersSeasonVouchersResponse> => {
+    const res = await fetch(getRegisterMembersSeasonVouchersUrl(member), {
+        ...options,
+        method: 'GET',
+    })
+
+    const body = [204, 205, 304].includes(res.status) ? null : await res.text()
+
+    const data: registerMembersSeasonVouchersResponse['data'] = body
+        ? JSON.parse(body)
+        : {}
+    return {
+        data,
+        status: res.status,
+        headers: res.headers,
+    } as registerMembersSeasonVouchersResponse
+}
+
+export const getRegisterMembersSeasonVouchersQueryKey = (
+    member: MaybeRefOrGetter<number>
+) => {
+    const queryKey = [
+        import.meta.env.VITE_API_BASE_URL,
+        'register',
+        'members',
+        member,
+        'season-vouchers',
+    ] as const
+    return queryKey as DataTag<
+        typeof queryKey,
+        Awaited<ReturnType<typeof registerMembersSeasonVouchers>>,
+        AuthenticationExceptionResponse | ModelNotFoundExceptionResponse
+    >
+}
+
+export const getRegisterMembersSeasonVouchersQueryOptions = <
+    TData = Awaited<ReturnType<typeof registerMembersSeasonVouchers>>,
+    TError = AuthenticationExceptionResponse | ModelNotFoundExceptionResponse,
+>(
+    member: MaybeRefOrGetter<number>,
+    options?: {
+        query?: Partial<
+            UseQueryOptions<
+                Awaited<ReturnType<typeof registerMembersSeasonVouchers>>,
+                TError,
+                TData
+            >
+        >
+        fetch?: RequestInit
+    }
+) => {
+    const { query: queryOptions, fetch: fetchOptions } = options ?? {}
+
+    const queryKey = getRegisterMembersSeasonVouchersQueryKey(member)
+
+    const queryFn: QueryFunction<
+        Awaited<ReturnType<typeof registerMembersSeasonVouchers>>
+    > = ({ signal }) =>
+        registerMembersSeasonVouchers(toValue(member), {
+            signal,
+            ...fetchOptions,
+        })
+
+    return {
+        queryKey,
+        queryFn,
+        enabled: computed(
+            () => toValue(member) !== null && toValue(member) !== undefined
+        ),
+        ...queryOptions,
+    } as UseQueryOptions<
+        Awaited<ReturnType<typeof registerMembersSeasonVouchers>>,
+        TError,
+        TData
+    > & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerMembersSeasonVouchers>>,
+            TError
+        >
+    }
+}
+
+export type RegisterMembersSeasonVouchersQueryResult = NonNullable<
+    Awaited<ReturnType<typeof registerMembersSeasonVouchers>>
+>
+export type RegisterMembersSeasonVouchersQueryError =
+    AuthenticationExceptionResponse | ModelNotFoundExceptionResponse
+
+/** @summary Every voucher of the member for the current season, used or not. A refunded ticket frees its vouchers */
+export function useRegisterMembersSeasonVouchers<
+    TData = Awaited<ReturnType<typeof registerMembersSeasonVouchers>>,
+    TError = AuthenticationExceptionResponse | ModelNotFoundExceptionResponse,
+>(
+    member: MaybeRefOrGetter<number>,
+    options?: {
+        query?: Partial<
+            UseQueryOptions<
+                Awaited<ReturnType<typeof registerMembersSeasonVouchers>>,
+                TError,
+                TData
+            >
+        >
+        fetch?: RequestInit
+    },
+    queryClient?: QueryClient
+): UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerMembersSeasonVouchers>>,
+        TError
+    >
+} {
+    const queryOptions = getRegisterMembersSeasonVouchersQueryOptions(
+        member,
+        options
+    )
+
+    const query = useQuery(
+        queryOptions as UseQueryOptions<
+            Awaited<ReturnType<typeof registerMembersSeasonVouchers>>,
+            TError,
+            TData
+        >,
+        queryClient
+    ) as UseQueryReturnType<TData, TError> & {
+        queryKey: DataTag<
+            QueryKey,
+            Awaited<ReturnType<typeof registerMembersSeasonVouchers>>,
+            TError
+        >
+    }
+
+    query.queryKey = unref(queryOptions).queryKey as DataTag<
+        QueryKey,
+        Awaited<ReturnType<typeof registerMembersSeasonVouchers>>,
         TError
     >
 
