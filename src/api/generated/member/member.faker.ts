@@ -8,6 +8,7 @@ import { faker } from '@faker-js/faker'
 
 import type {
     RegisterMembersIndex200,
+    RegisterMembersSeasonVouchers200,
     RegisterMembersVouchers200,
 } from '../../model'
 
@@ -54,6 +55,35 @@ export const getRegisterMembersVouchersResponseMock = (
         ]),
         discount_fixed: faker.helpers.arrayElement([
             faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+        ]),
+    })),
+    ...overrideResponse,
+})
+
+export const getRegisterMembersSeasonVouchersResponseMock = (
+    overrideResponse: Partial<
+        Extract<RegisterMembersSeasonVouchers200, object>
+    > = {}
+): RegisterMembersSeasonVouchers200 => ({
+    data: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1
+    ).map(() => ({
+        id: faker.number.int(),
+        discount_percent: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+        ]),
+        discount_fixed: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+        ]),
+        product_id: faker.number.int(),
+        product_name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        ticket_id: faker.helpers.arrayElement([faker.number.int(), null]),
+        used_at: faker.helpers.arrayElement([
+            faker.date.past().toISOString().slice(0, 19) + 'Z',
             null,
         ]),
     })),

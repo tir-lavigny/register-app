@@ -1,6 +1,6 @@
 import { defineConfig } from 'orval'
 
-const OPENAPI_REF = 'fefa897791a345d5430357fcaabf1ea14c3addfe'
+const OPENAPI_REF = '680bc23eb33f5b7916ae81fbc598f2197524731c'
 const OPENAPI_URL = `https://raw.githubusercontent.com/tir-lavigny/tir-lavigny/${OPENAPI_REF}/openapi.json`
 
 export default defineConfig({

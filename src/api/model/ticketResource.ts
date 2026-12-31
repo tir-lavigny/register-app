@@ -4,6 +4,8 @@
  * Tir Lavigny
  * OpenAPI spec version: 0.0.1
  */
+import type { MemberResource } from './memberResource'
+import type { StockLocationResource } from './stockLocationResource'
 import type { TicketItemResource } from './ticketItemResource'
 
 export interface TicketResource {
@@ -20,5 +22,7 @@ export interface TicketResource {
     created_at: string | null
     /** @nullable */
     updated_at: string | null
+    member?: MemberResource | null
+    stockLocation?: StockLocationResource
     ticketItems?: TicketItemResource[]
 }

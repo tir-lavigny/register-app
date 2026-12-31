@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
 import LoginView from '@/views/LoginView.vue'
+import MemberVouchersView from '@/views/MemberVouchersView.vue'
 import OfflineView from '@/views/OfflineView.vue'
 import RegisterDashboardView from '@/views/RegisterDashboardView.vue'
 import StockLossCreateView from '@/views/StockLossCreateView.vue'
@@ -38,6 +39,11 @@ const routes = [
     {
         path: '/register/tickets',
         component: TicketListView,
+        meta: { requiresAuth: true },
+    },
+    {
+        path: '/register/vouchers',
+        component: MemberVouchersView,
         meta: { requiresAuth: true },
     },
     {

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import { useRegisterMembersIndex } from '@/api/generated/member/member'
 import type { MemberResource } from '@/api/model'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,27 +11,34 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { extractData, normalizeText } from '@/lib/utils'
+import { useMembers } from '@/composables/useMembers'
+import { normalizeText } from '@/lib/utils'
 
-defineProps<{
-    open: boolean
-}>()
+withDefaults(
+    defineProps<{
+        open: boolean
+        allowNone?: boolean
+    }>(),
+    { allowNone: true }
+)
 
 const emit = defineEmits<{
     'update:open': [value: boolean]
     select: [member: { id: number; name: string } | null]
 }>()
 
-const { data: membersData, isLoading } = useRegisterMembersIndex()
+const { members, isLoading } = useMembers()
 
-const members = computed(() => extractData<MemberResource>(membersData.value))
 const searchQuery = ref('')
 
 const filteredMembers = computed(() => {
     const q = normalizeText(searchQuery.value)
     if (!q) return members.value
+    // The last name on both sides matches "last first" as well as "first last".
     return members.value.filter((m) =>
-        normalizeText(`${m.first_name} ${m.last_name}`).includes(q)
+        normalizeText(`${m.last_name} ${m.first_name} ${m.last_name}`).includes(
+            q
+        )
     )
 })
 
@@ -81,8 +87,8 @@ function handleClear() {
                         @click="handleSelect(member)"
                     >
                         <span class="text-sm font-medium"
-                            >{{ member.first_name }}
-                            {{ member.last_name }}</span
+                            >{{ member.last_name }}
+                            {{ member.first_name }}</span
                         >
                     </div>
                     <div
@@ -95,7 +101,7 @@ function handleClear() {
             </div>
 
             <DialogFooter>
-                <Button variant="outline" @click="handleClear"
+                <Button v-if="allowNone" variant="outline" @click="handleClear"
                     >Sans membre</Button
                 >
                 <Button variant="ghost" @click="emit('update:open', false)"
