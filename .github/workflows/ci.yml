@@ -66,7 +66,7 @@ jobs:
         needs: ci
         permissions:
             contents: read
-        uses: tir-lavigny/ci/.github/workflows/dev-tag.yml@8a7cf01e6d9087b7360ab1a55491563721ca54fa # v3.1.0
+        uses: tir-lavigny/ci/.github/workflows/dev-tag.yml@55dd7494c4b8c6756ae5a1981257359b3cb75812 # v3.2.0
         secrets:
             APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
             APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
